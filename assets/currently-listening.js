@@ -11,7 +11,7 @@ function get_currently_listening() {
             return response.json();
         })
         .then((track) => {
-            // `null` means nothing has been played yet; leave the page as it is.
+            // `null` means nothing has been recorded for this user; leave the page as it is.
             if (track === null) {
                 return;
             }
@@ -25,11 +25,14 @@ function get_currently_listening() {
             if (track.now_playing) {
                 field.replaceChildren("I'm currently listening to ", link, `, by ${track.artist}.`);
                 const vinyl = document.getElementById("playing-vinyl");
-                vinyl.addEventListener("click", () => (window.location.href = track.url));
                 if (track.image) {
                     vinyl.style.backgroundImage = `url("${track.image}")`;
+                    vinyl.addEventListener("click", () => (window.location.href = track.url));
+                    vinyl.style.display = "block";
+                } else {
+                    // No cover art, so hide the vinyl rather than show an empty or default one.
+                    vinyl.style.display = "none";
                 }
-                vinyl.style.display = "block";
             } else {
                 const ago = timeSince(new Date(track.listened_at * 1000));
                 field.replaceChildren(
