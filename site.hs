@@ -16,6 +16,12 @@ stringField name f = field name $ pure . f
 emptyItem :: Identifier -> Item String
 emptyItem = flip Item ""
 
+-- | The default context, plus the escaped source of this file for the backdrop.
+siteContext :: Context String
+siteContext =
+    defaultContext
+        <> field "siteSource" (const $ loadSnapshotBody "site.hs" "source")
+
 mdRoute :: Routes
 mdRoute = customRoute $ (</> "index.html") . dropExtension . toFilePath
 
@@ -25,8 +31,8 @@ compileWith compiler = compile $ do
     layout <- getMetadataField identifier "layout"
     compiler >>= case layout of
         Just "none" -> pure
-        Just path -> loadAndApplyTemplate (fromFilePath path) defaultContext
-        Nothing -> loadAndApplyTemplate "_templates/default.html" defaultContext
+        Just path -> loadAndApplyTemplate (fromFilePath path) siteContext
+        Nothing -> loadAndApplyTemplate "_templates/default.html" siteContext
 
 filterUnlisted :: (MonadMetadata m) => [Item String] -> m [Item String]
 filterUnlisted = filterM $ \item ->
@@ -63,7 +69,7 @@ main = hakyll $ do
         route idRoute
         compile $ do
             (posts, postCtx) <- loadPosts
-            let ctx = defaultContext <> listField "posts" postCtx (pure posts)
+            let ctx = siteContext <> listField "posts" postCtx (pure posts)
             loadAndApplyTemplate "_templates/index.html" ctx $
                 emptyItem "index.html"
 
@@ -83,7 +89,7 @@ main = hakyll $ do
                                 defaultContext
                             )
                             (pure . drop 1 $ posts)
-                        <> defaultContext
+                        <> siteContext
             loadAndApplyTemplate "_templates/music.html" ctx $
                 lastPost
                     { itemIdentifier = "music/index.html"
@@ -99,7 +105,7 @@ main = hakyll $ do
                 >>= saveSnapshot "content"
                 >>= loadAndApplyTemplate
                     "_templates/default.html"
-                    (defaultContext <> emptyField "blog")
+                    (siteContext <> emptyField "blog")
 
     create ["atom.xml"] $ do
         route idRoute
@@ -146,14 +152,14 @@ main = hakyll $ do
                 (emptyItem "blog/index.html")
                 >>= loadAndApplyTemplate
                     "_templates/default.html"
-                    defaultContext
+                    siteContext
 
     match "site.hs" $ do
         route (constRoute "site.hs/index.html")
         compile $
-            getResourceBody
+            fmap escapeHtml <$> getResourceBody
+                >>= saveSnapshot "source"
                 >>= applyTemplate "<pre>$body$</pre>" defaultContext
-                    . fmap escapeHtml
 
     -- Compile the SOTWs.
     match "music/sotw/**.md" $ do
@@ -163,7 +169,7 @@ main = hakyll $ do
                 >>= saveSnapshot "content"
                 >>= loadAndApplyTemplate
                     "_templates/sotw_archive_post.html"
-                    defaultContext
+                    siteContext
 
     match "**.md" $ route mdRoute >> compileWith pandocCompiler
     match "**.html" $ route idRoute >> compileWith getResourceBody

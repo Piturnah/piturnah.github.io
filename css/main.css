@@ -127,21 +127,20 @@ nav ul {
 }
 nav ul li { float: left; }
 
-body::after {
-    content: "";
-    background-image: url(/images/background.png);
-    background-size: 60%;
-    background-position: 2% 20%;
-    background-attachment: fixed;
-    background-repeat: repeat-y;
-    opacity: 0.37;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
-    height: 100%;
+/* The source of site.hs, inserted at build time. */
+.backdrop {
     position: fixed;
+    inset: 0;
     z-index: -1;
+    margin: 0;
+    padding: 1lh 1em 0;
+    overflow: hidden;
+    color: #75715e;
+    opacity: 0.35;
+    /* Sized to the viewport so it stays put when the page is zoomed. */
+    font: 1.4vh/1.35 "iosevka", monospace;
+    user-select: none;
+    pointer-events: none;
 }
 
 .footer-warning {
