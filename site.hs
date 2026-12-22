@@ -127,7 +127,7 @@ main = hakyll $ do
         compile $
             pandocCompilerWith
                 defaultHakyllReaderOptions
-                defaultHakyllWriterOptions{writerHTMLMathMethod = MathJax ""}
+                defaultHakyllWriterOptions{writerMathMethod = MathJax ""}
                 >>= saveSnapshot "content"
                 >>= loadAndApplyTemplate
                     "_templates/default.html"
