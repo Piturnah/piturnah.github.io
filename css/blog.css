@@ -21,6 +21,9 @@ body {
 }
 
 blockquote {
+    margin-inline: 0;
+    padding-left: 1em;
+    border-left: 0.2em solid #F92672;
     font-style: italic;
 }
 
