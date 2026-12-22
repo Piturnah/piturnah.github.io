@@ -50,7 +50,9 @@
       $endif$
       $if(blog)$
         <h1>$title$</h1>
-        <p>-# $published$ #-</p>
+        <p class="pragma" data-key="PUBLISHED">
+          <time datetime="$published$">$published$</time>
+        </p>
       $endif$
       $body$
     </div>
