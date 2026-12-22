@@ -1,0 +1,5 @@
+packages: .
+
+-- Only use the Haskell packages that shell.nix provides, so that nothing is
+-- compiled from Hackage and local builds match CI.
+active-repositories: :none

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/icon.png">
+  <title>Piturnah.xyz | Music</title>
+  <link rel="stylesheet" href="/css/main.css?v=d1cdc047">
+  <link rel="stylesheet" href="/css/blog.css?v=14826cf8">
+  <link rel="stylesheet" href="/css/sotw.css?v=45e6e3ec">
+
+  <link rel="alternate" type="application/atom+xml" href="/music/atom.xml"> <!-- TODO: atom -->
+
+</head>
+
+<body>
+  <pre class="backdrop" aria-hidden="true"><code class="sourceCode nohighlight"><span class="ot">{-# LANGUAGE OverloadedStrings #-}</span>
+
+<span class="kw">import</span> <span class="dt">Control.Monad</span> (filterM)
+<span class="kw">import</span> <span class="dt">Crypto.Hash</span> (<span class="dt">Digest</span>, <span class="dt">SHA1</span>, hashlazy)
+<span class="kw">import</span> <span class="kw">qualified</span> <span class="dt">Data.ByteString.Lazy</span> <span class="kw">as</span> <span class="dt">BL</span>
+<span class="kw">import</span> <span class="dt">Data.Maybe</span> (isNothing)
+<span class="kw">import</span> <span class="kw">qualified</span> <span class="dt">Data.Text</span> <span class="kw">as</span> <span class="dt">T</span>
+<span class="kw">import</span> <span class="dt">Hakyll</span>
+<span class="kw">import</span> <span class="dt">Hakyll.Core.Compiler.Internal</span> (compilerNoResult)
+<span class="kw">import</span> <span class="kw">qualified</span> <span class="dt">Skylighting</span> <span class="kw">as</span> <span class="dt">S</span>
+<span class="kw">import</span> <span class="dt">System.FilePath</span>
+<span class="kw">import</span> <span class="dt">Text.Blaze.Html.Renderer.String</span> (renderHtml)
+<span class="kw">import</span> <span class="dt">Text.Pandoc.Options</span>
+
+<span class="ot">emptyField ::</span> <span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">Context</span> a
+emptyField name <span class="ot">=</span> boolField name <span class="op">$</span> <span class="fu">const</span> <span class="dt">True</span>
+
+<span class="ot">stringField ::</span> <span class="dt">String</span> <span class="ot">-&gt;</span> (<span class="dt">Item</span> a <span class="ot">-&gt;</span> <span class="dt">String</span>) <span class="ot">-&gt;</span> <span class="dt">Context</span> a
+stringField name f <span class="ot">=</span> field name <span class="op">$</span> <span class="fu">pure</span> <span class="op">.</span> f
+
+<span class="ot">emptyItem ::</span> <span class="dt">Identifier</span> <span class="ot">-&gt;</span> <span class="dt">Item</span> <span class="dt">String</span>
+emptyItem <span class="ot">=</span> <span class="fu">flip</span> <span class="dt">Item</span> <span class="st">&quot;&quot;</span>
+
+<span class="co">-- The default context, plus the highlighted source of this file for the</span>
+<span class="co">-- backdrop, its line count to pace the scroll on the home page, and</span>
+<span class="co">-- $hash(&quot;path&quot;)$ to bust browser caches of a stylesheet when it changes.</span>
+<span class="ot">siteContext ::</span> <span class="dt">Context</span> <span class="dt">String</span>
+siteContext <span class="ot">=</span>
+    defaultContext
+        <span class="op">&lt;&gt;</span> field <span class="st">&quot;siteSource&quot;</span> (<span class="fu">const</span> siteSource)
+        <span class="op">&lt;&gt;</span> field <span class="st">&quot;siteSourceLines&quot;</span> (<span class="fu">const</span> <span class="op">$</span> <span class="fu">show</span> <span class="op">.</span> <span class="fu">length</span> <span class="op">.</span> <span class="fu">filter</span> (<span class="op">==</span> <span class="ch">&#39;\n&#39;</span>) <span class="op">&lt;$&gt;</span> siteSource)
+        <span class="op">&lt;&gt;</span> functionField <span class="st">&quot;hash&quot;</span> hashFile
+  <span class="kw">where</span>
+    siteSource <span class="ot">=</span> loadSnapshotBody <span class="st">&quot;site.hs&quot;</span> <span class="st">&quot;source&quot;</span>
+    hashFile [path] _ <span class="ot">=</span> contentHash <span class="op">&lt;$&gt;</span> loadBody (fromFilePath path)
+    hashFile _ _ <span class="ot">=</span> <span class="fu">fail</span> <span class="st">&quot;hash takes one path&quot;</span>
+
+<span class="co">-- The first 8 hex digits of the SHA-1 of a file&#39;s contents.</span>
+<span class="ot">contentHash ::</span> <span class="dt">BL.ByteString</span> <span class="ot">-&gt;</span> <span class="dt">String</span>
+contentHash <span class="ot">=</span> <span class="fu">take</span> <span class="dv">8</span> <span class="op">.</span> <span class="fu">show</span> <span class="op">.</span> (<span class="ot">hashlazy ::</span> <span class="dt">BL.ByteString</span> <span class="ot">-&gt;</span> <span class="dt">Digest</span> <span class="dt">SHA1</span>)
+</code><code class="sourceCode nohighlight">
+<span class="co">-- Render Haskell source as syntax-highlighted HTML, in blocks of 40 lines.</span>
+<span class="co">-- Firefox only animates small elements smoothly, so the scrolling backdrop on</span>
+<span class="co">-- the home page moves each block on its own.</span>
+<span class="ot">highlightHaskell ::</span> <span class="dt">Item</span> <span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">Compiler</span> (<span class="dt">Item</span> <span class="dt">String</span>)
+highlightHaskell <span class="ot">=</span> <span class="fu">traverse</span> <span class="op">$</span> \src <span class="ot">-&gt;</span> <span class="kw">do</span>
+    syntax <span class="ot">&lt;-</span>
+        <span class="fu">maybe</span> (<span class="fu">fail</span> <span class="st">&quot;no Haskell syntax&quot;</span>) <span class="fu">pure</span> <span class="op">$</span>
+            S.lookupSyntax <span class="st">&quot;haskell&quot;</span> S.defaultSyntaxMap
+    <span class="fu">either</span> <span class="fu">fail</span> (<span class="fu">pure</span> <span class="op">.</span> <span class="fu">concatMap</span> render <span class="op">.</span> chunksOf <span class="dv">40</span>) <span class="op">$</span>
+        S.tokenize (<span class="dt">S.TokenizerConfig</span> S.defaultSyntaxMap <span class="dt">False</span>) syntax <span class="op">$</span>
+            T.stripEnd (T.pack src)
+  <span class="kw">where</span>
+    <span class="co">-- End each block with exactly one newline, so that inline they read as</span>
+    <span class="co">-- one file and the line count matches the layout.</span>
+    render <span class="ot">=</span> renderHtml <span class="op">.</span> S.formatHtmlInline opts <span class="op">.</span> (<span class="op">++</span> [[]])
+    <span class="co">-- Stop highlight.js on blog pages from re-highlighting it.</span>
+    opts <span class="ot">=</span> S.defaultFormatOpts{S.codeClasses <span class="ot">=</span> [<span class="st">&quot;nohighlight&quot;</span>]}
+    chunksOf n <span class="ot">=</span> <span class="fu">takeWhile</span> (<span class="fu">not</span> <span class="op">.</span> <span class="fu">null</span>) <span class="op">.</span> <span class="fu">map</span> (<span class="fu">take</span> n) <span class="op">.</span> <span class="fu">iterate</span> (<span class="fu">drop</span> n)
+
+<span class="ot">mdRoute ::</span> <span class="dt">Routes</span>
+mdRoute <span class="ot">=</span> customRoute <span class="op">$</span> (<span class="op">&lt;/&gt;</span> <span class="st">&quot;index.html&quot;</span>) <span class="op">.</span> dropExtension <span class="op">.</span> toFilePath
+
+<span class="ot">compileWith ::</span> <span class="dt">Compiler</span> (<span class="dt">Item</span> <span class="dt">String</span>) <span class="ot">-&gt;</span> <span class="dt">Rules</span> ()
+compileWith compiler <span class="ot">=</span> compile <span class="op">$</span> <span class="kw">do</span>
+    identifier <span class="ot">&lt;-</span> getUnderlying
+    layout <span class="ot">&lt;-</span> getMetadataField identifier <span class="st">&quot;layout&quot;</span>
+    compiler <span class="op">&gt;&gt;=</span> <span class="kw">case</span> layout <span class="kw">of</span>
+        <span class="dt">Just</span> <span class="st">&quot;none&quot;</span> <span class="ot">-&gt;</span> <span class="fu">pure</span>
+        <span class="dt">Just</span> path <span class="ot">-&gt;</span> loadAndApplyTemplate (fromFilePath path) siteContext
+        <span class="dt">Nothing</span> <span class="ot">-&gt;</span> loadAndApplyTemplate <span class="st">&quot;_templates/default.html&quot;</span> siteContext
+
+<span class="ot">filterUnlisted ::</span> (<span class="dt">MonadMetadata</span> m) <span class="ot">=&gt;</span> [<span class="dt">Item</span> <span class="dt">String</span>] <span class="ot">-&gt;</span> m [<span class="dt">Item</span> <span class="dt">String</span>]
+filterUnlisted <span class="ot">=</span> filterM <span class="op">$</span> \item <span class="ot">-&gt;</span>
+    isNothing <span class="op">&lt;$&gt;</span> getMetadataField (itemIdentifier item) <span class="st">&quot;unlisted&quot;</span>
+
+<span class="ot">loadPosts ::</span> <span class="dt">Compiler</span> ([<span class="dt">Item</span> <span class="dt">String</span>], <span class="dt">Context</span> <span class="dt">String</span>)
+loadPosts <span class="ot">=</span> <span class="kw">do</span>
+    posts <span class="ot">&lt;-</span>
+        recentFirst
+</code><code class="sourceCode nohighlight">            <span class="op">=&lt;&lt;</span> filterUnlisted
+            <span class="op">=&lt;&lt;</span> loadAll (<span class="st">&quot;blog/*&quot;</span> <span class="op">.&amp;&amp;.</span> complement <span class="st">&quot;blog/index.html&quot;</span>)
+    <span class="kw">let</span> lastPost <span class="ot">=</span> <span class="fu">last</span> posts
+    <span class="kw">let</span> postCtx <span class="ot">=</span>
+            mapContextBy (<span class="op">==</span> <span class="st">&quot;url&quot;</span>) dropFileName defaultContext
+                <span class="op">&lt;&gt;</span> stringField
+                    <span class="st">&quot;bullet&quot;</span>
+                    ( \item <span class="ot">-&gt;</span>
+                        <span class="kw">if</span> itemBody item <span class="op">==</span> itemBody lastPost
+                            <span class="kw">then</span> <span class="st">&quot;&amp;#x2514;&amp;#x2500;&quot;</span>
+                            <span class="kw">else</span> <span class="st">&quot;&amp;#x251c;&amp;#x2500;&quot;</span>
+                    )
+    <span class="fu">pure</span> (posts, postCtx)
+
+<span class="ot">getContext ::</span> <span class="dt">Item</span> a <span class="ot">-&gt;</span> <span class="dt">Context</span> a
+getContext item <span class="ot">=</span> <span class="dt">Context</span> <span class="op">$</span> \k _ _ <span class="ot">-&gt;</span> <span class="kw">do</span>
+    value <span class="ot">&lt;-</span> getMetadataField (itemIdentifier item) k
+    <span class="fu">maybe</span> (compilerNoResult []) (<span class="fu">return</span> <span class="op">.</span> <span class="dt">StringField</span>) value
+
+<span class="ot">main ::</span> <span class="dt">IO</span> ()
+main <span class="ot">=</span> hakyll <span class="op">$</span> <span class="kw">do</span>
+    match <span class="st">&quot;_templates/*&quot;</span> <span class="op">.</span> compile <span class="op">$</span> templateCompiler
+
+    create [<span class="st">&quot;index.html&quot;</span>] <span class="op">$</span> <span class="kw">do</span>
+        route idRoute
+        compile <span class="op">$</span> <span class="kw">do</span>
+            (posts, postCtx) <span class="ot">&lt;-</span> loadPosts
+            <span class="kw">let</span> ctx <span class="ot">=</span> siteContext <span class="op">&lt;&gt;</span> listField <span class="st">&quot;posts&quot;</span> postCtx (<span class="fu">pure</span> posts)
+            loadAndApplyTemplate <span class="st">&quot;_templates/index.html&quot;</span> ctx <span class="op">$</span>
+                emptyItem <span class="st">&quot;index.html&quot;</span>
+
+    create [<span class="st">&quot;music/index.html&quot;</span>] <span class="op">$</span> <span class="kw">do</span>
+        route idRoute
+        compile <span class="op">$</span> <span class="kw">do</span>
+            posts <span class="ot">&lt;-</span> recentFirst <span class="op">=&lt;&lt;</span> filterUnlisted <span class="op">=&lt;&lt;</span> loadAllSnapshots <span class="st">&quot;music/sotw/*&quot;</span> <span class="st">&quot;content&quot;</span>
+            <span class="kw">let</span> lastPost <span class="ot">=</span> <span class="fu">head</span> posts
+            <span class="kw">let</span> ctx <span class="ot">=</span>
+                    constField <span class="st">&quot;layout&quot;</span> <span class="st">&quot;none&quot;</span>
+                        <span class="op">&lt;&gt;</span> getContext lastPost
+                        <span class="op">&lt;&gt;</span> listField
+</code><code class="sourceCode nohighlight">                            <span class="st">&quot;posts&quot;</span>
+                            ( mapContextBy
+                                (<span class="op">==</span> <span class="st">&quot;url&quot;</span>)
+                                dropFileName
+                                defaultContext
+                            )
+                            (<span class="fu">pure</span> <span class="op">.</span> <span class="fu">drop</span> <span class="dv">1</span> <span class="op">$</span> posts)
+                        <span class="op">&lt;&gt;</span> siteContext
+            loadAndApplyTemplate <span class="st">&quot;_templates/music.html&quot;</span> ctx <span class="op">$</span>
+                lastPost
+                    { itemIdentifier <span class="ot">=</span> <span class="st">&quot;music/index.html&quot;</span>
+                    , itemBody <span class="ot">=</span> itemBody lastPost
+                    }
+
+    match <span class="st">&quot;blog/**.md&quot;</span> <span class="op">$</span> <span class="kw">do</span>
+        route mdRoute
+        compile <span class="op">$</span>
+            pandocCompilerWith
+                defaultHakyllReaderOptions
+                defaultHakyllWriterOptions{writerMathMethod <span class="ot">=</span> <span class="dt">MathJax</span> <span class="st">&quot;&quot;</span>}
+                <span class="op">&gt;&gt;=</span> saveSnapshot <span class="st">&quot;content&quot;</span>
+                <span class="op">&gt;&gt;=</span> loadAndApplyTemplate
+                    <span class="st">&quot;_templates/default.html&quot;</span>
+                    (siteContext <span class="op">&lt;&gt;</span> emptyField <span class="st">&quot;blog&quot;</span>)
+
+    create [<span class="st">&quot;atom.xml&quot;</span>] <span class="op">$</span> <span class="kw">do</span>
+        route idRoute
+        compile <span class="op">$</span>
+            loadAll (<span class="st">&quot;blog/*&quot;</span> <span class="op">.&amp;&amp;.</span> complement <span class="st">&quot;blog/index.html&quot;</span>)
+                <span class="op">&gt;&gt;=</span> filterUnlisted
+                <span class="op">&gt;&gt;=</span> recentFirst
+                <span class="op">&gt;&gt;=</span> renderAtom
+                    <span class="dt">FeedConfiguration</span>
+                        { feedTitle <span class="ot">=</span> <span class="st">&quot;piturnah.xyz&quot;</span>
+                        , feedDescription <span class="ot">=</span> <span class="st">&quot;Pit&#39;s blog&quot;</span>
+                        , feedAuthorName <span class="ot">=</span> <span class="st">&quot;Peter Hebden&quot;</span>
+                        , feedAuthorEmail <span class="ot">=</span> <span class="st">&quot;&quot;</span>
+                        , feedRoot <span class="ot">=</span> <span class="st">&quot;https://piturnah.xyz&quot;</span>
+                        }
+                    defaultContext
+</code><code class="sourceCode nohighlight">
+    create [<span class="st">&quot;music/atom.xml&quot;</span>] <span class="op">$</span> <span class="kw">do</span>
+        route idRoute
+        compile <span class="op">$</span>
+            loadAll <span class="st">&quot;music/sotw/*&quot;</span>
+                <span class="op">&gt;&gt;=</span> recentFirst
+                <span class="op">&gt;&gt;=</span> renderAtom
+                    <span class="dt">FeedConfiguration</span>
+                        { feedTitle <span class="ot">=</span> <span class="st">&quot;Pit&#39;s Song of the Week&quot;</span>
+                        , feedDescription <span class="ot">=</span>
+                            <span class="st">&quot;Weekly(ish) ramblings on my favourite music&quot;</span>
+                        , feedAuthorName <span class="ot">=</span> <span class="st">&quot;Peter Hebden&quot;</span>
+                        , feedAuthorEmail <span class="ot">=</span> <span class="st">&quot;&quot;</span>
+                        , feedRoot <span class="ot">=</span> <span class="st">&quot;https://piturnah.xyz&quot;</span>
+                        }
+                    ( field <span class="st">&quot;title&quot;</span> getTitle
+                        <span class="op">&lt;&gt;</span> field <span class="st">&quot;description&quot;</span> getDescription
+                        <span class="op">&lt;&gt;</span> mapContextBy (<span class="op">==</span> <span class="st">&quot;url&quot;</span>) dropFileName defaultContext
+                    )
+
+    create [<span class="st">&quot;blog/index.html&quot;</span>] <span class="op">$</span> <span class="kw">do</span>
+        route idRoute
+        compile <span class="op">$</span> <span class="kw">do</span>
+            (posts, postCtx) <span class="ot">&lt;-</span> loadPosts
+            loadAndApplyTemplate
+                <span class="st">&quot;_templates/blog.html&quot;</span>
+                (listField <span class="st">&quot;posts&quot;</span> postCtx <span class="op">$</span> <span class="fu">pure</span> posts)
+                (emptyItem <span class="st">&quot;blog/index.html&quot;</span>)
+                <span class="op">&gt;&gt;=</span> loadAndApplyTemplate
+                    <span class="st">&quot;_templates/default.html&quot;</span>
+                    siteContext
+
+    match <span class="st">&quot;site.hs&quot;</span> <span class="op">$</span> <span class="kw">do</span>
+        route (constRoute <span class="st">&quot;site.hs/index.html&quot;</span>)
+        compile <span class="op">$</span> <span class="kw">do</span>
+            source <span class="ot">&lt;-</span> getResourceBody
+            _ <span class="ot">&lt;-</span> highlightHaskell source <span class="op">&gt;&gt;=</span> saveSnapshot <span class="st">&quot;source&quot;</span>
+            applyTemplate <span class="st">&quot;&lt;pre&gt;$body$&lt;/pre&gt;&quot;</span> defaultContext <span class="op">$</span> escapeHtml <span class="op">&lt;$&gt;</span> source
+
+    <span class="co">-- Compile the SOTWs.</span>
+</code><code class="sourceCode nohighlight">    match <span class="st">&quot;music/sotw/**.md&quot;</span> <span class="op">$</span> <span class="kw">do</span>
+        route mdRoute
+        compile <span class="op">$</span>
+            pandocCompiler
+                <span class="op">&gt;&gt;=</span> saveSnapshot <span class="st">&quot;content&quot;</span>
+                <span class="op">&gt;&gt;=</span> loadAndApplyTemplate
+                    <span class="st">&quot;_templates/sotw_archive_post.html&quot;</span>
+                    siteContext
+
+    <span class="co">-- Stylesheets are loaded as bytes so that pages can hash them.</span>
+    match <span class="st">&quot;css/*.css&quot;</span> <span class="op">$</span> route idRoute <span class="op">&gt;&gt;</span> compile getResourceLBS
+    match <span class="st">&quot;**.md&quot;</span> <span class="op">$</span> route mdRoute <span class="op">&gt;&gt;</span> compileWith pandocCompiler
+    match <span class="st">&quot;**.html&quot;</span> <span class="op">$</span> route idRoute <span class="op">&gt;&gt;</span> compileWith getResourceBody
+    match <span class="st">&quot;**&quot;</span> <span class="op">$</span> route idRoute <span class="op">&gt;&gt;</span> compile copyFileCompiler
+  <span class="kw">where</span>
+<span class="ot">    getDescription ::</span> <span class="dt">Item</span> a <span class="ot">-&gt;</span> <span class="dt">Compiler</span> <span class="dt">String</span>
+    getDescription item <span class="ot">=</span> <span class="kw">do</span>
+        published <span class="ot">&lt;-</span> getMetadataField (itemIdentifier item) <span class="st">&quot;published&quot;</span>
+        <span class="fu">pure</span> <span class="op">$</span> <span class="kw">case</span> published <span class="kw">of</span>
+            <span class="dt">Nothing</span> <span class="ot">-&gt;</span> <span class="st">&quot;My song of the week&quot;</span>
+            <span class="dt">Just</span> date <span class="ot">-&gt;</span> <span class="st">&quot;My song of the week for &quot;</span> <span class="op">++</span> date
+
+<span class="ot">    getTitle ::</span> <span class="dt">Item</span> a <span class="ot">-&gt;</span> <span class="dt">Compiler</span> <span class="dt">String</span>
+    getTitle item <span class="ot">=</span> <span class="kw">do</span>
+        song <span class="ot">&lt;-</span> getMetadataField (itemIdentifier item) <span class="st">&quot;song&quot;</span>
+        artist <span class="ot">&lt;-</span> getMetadataField (itemIdentifier item) <span class="st">&quot;artist&quot;</span>
+        <span class="fu">pure</span> <span class="op">.</span> <span class="fu">concat</span> <span class="op">$</span>
+            [ <span class="fu">maybe</span> <span class="st">&quot;[missing title]&quot;</span> escapeHtml song
+            , <span class="st">&quot; by &quot;</span>
+            , <span class="fu">maybe</span> <span class="st">&quot;[missing artist]&quot;</span> escapeHtml artist
+            ]
+</code></pre>
+  <header>
+    <script src="/assets/header-scroll.js"></script>
+    <a href="/" class="home-button">piturnah<span class="domain">.xyz</span></a>
+    <nav>
+        <ul>
+            <li><a href="https://ko-fi.com/piturnah">Ko-fi</a></li>
+            <li><a href="/music">Music</a></li>
+            <li><a href="https://codeberg.org/Piturnah">Codeberg</a></li>
+            <li><a href="https://hachyderm.io/@piturnah">Mastodon</a></li>
+            <li>
+                <a href="https://github.com/Piturnah/piturnah.github.io">
+                    <svg
+                      viewBox="0 0 98 96"
+                      width="32"
+                      height="34"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        clip-rule="evenodd"
+                        d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+
+
+  <div class="main-content">
+        <script>
+        function gotoSong() {
+            window.open("https://www.youtube.com/watch?v=tAe2Q_LhY8g", '_blank').focus();
+        }
+    </script>
+
+    <div id="sotw">
+      <div id="sotw-header" class="flex-row">
+        <div id="sotw-album" onclick="gotoSong()">
+          <div id="sotw-shadow"></div>
+          <div id="sotw-disc">
+            <div id="sotw-disc-shadow"></div>
+            <div id="sotw-disc-inner">
+              <div id="sotw-disc-label" style="background-image: url(https://lastfm.freetls.fastly.net/i/u/770x0/80d4a6d3c1359c2b643e701f1d13a98c.jpg#80d4a6d3c1359c2b643e701f1d13a98c)">
+                <div id="sotw-disc-hole"></div>
+                <span id="sotw-disc-title"></span>
+              </div>
+            </div>
+          </div>
+          <div id="sotw-case" style="background-image: url(https://lastfm.freetls.fastly.net/i/u/770x0/80d4a6d3c1359c2b643e701f1d13a98c.jpg#80d4a6d3c1359c2b643e701f1d13a98c)">
+          </div>
+        </div>
+        <div id="sotw-titles" class="flex-col" style="width:100%; justify-content:space-between">
+          <div>
+              <h1>Song of the Week</h1>
+              <h2 id="sotw-date">(2026-04-17)</h2>
+          </div>
+          <div class="flex-row" style="justify-content:space-between;">
+            <div>
+              <h2>I Want You (She's So Heavy)</h2>
+              <h3 id="sotw-date">by The Beatles</h3>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+      <div class="box">
+          <p>Okay dedicated <em>Song of the Week</em> fans, one of my big ambitions for this project is to have a little bit of variety in the music I showcase here. Don’t get it twisted — it’s my blog and it will feature all my biases — however, I wouldn’t want to do something so egregious as to write about two Beatles-adjacent tracks back-to-back. In fact, for most of the last week I’d been planning to talk about some of the music of the incredible Joni Mitchell.</p>
+<p>HOWEVER. It’s song of <em>the</em> week. And this week I found myself with a few hours spare coming off the train at London Paddington. What to do with those hours if not wander up north along Edgware Road<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> to visit a legendary site — one that I’d for some reason never taken the time to see before? Of course, I’m talking about the iconic pedestrian crossing where the Beatles shot the cover of <em>Abbey Road</em>, one of the most well-known and highly regarded studio albums ever produced.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
+<p>Abbey Road can be thought of in two parts. The first part feels more like a normal — albeit, unusually great — album, featuring such icons as <a href="https://www.youtube.com/watch?v=45cYwDMibGo">Come Together</a>, <a href="https://www.youtube.com/watch?v=UelDrZ1aFeY">Something</a>, and <a href="https://www.youtube.com/watch?v=9BznFjbcBVs">Oh! Darling</a>. All of these songs are deserving of their own articles, with the brilliant rhythm section of <em>Come Together</em>, Paul’s unusually raw vocal work on <em>Oh! Darling</em>, and my personal favourite<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> — <em>Something</em> — referred to by none other than Frank Sinatra as <em>“the greatest love song of the past 50 years.”</em><a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> The second part, from <em>You Never Give Me Your Money</em> through to <em>The End</em>, is a more experimental medley — intended to be taken as a whole rather than as individual tracks. Apparently also known as “the long one” during recording sessions, the Abbey Road medley is one of my favourite listening experiences to be found on record. If you read last week’s post you’d know I’m a fan of Paul’s later <em>medley-esque</em> songs, so this is perhaps no surprise.</p>
+<figure>
+<img src="/assets/images/abbey-road.jpg" alt="Me at the famous Abbey Road pedestrian crossing; NW8." />
+<figcaption aria-hidden="true">Me at the famous Abbey Road pedestrian crossing; NW8.</figcaption>
+</figure>
+<p><em>I Want You (She’s So Heavy)</em> comes before the medley, but something about it makes it feel very distinct from the aforementioned “first part”. Maybe it’s the heaviness of the track, or perhaps just the sheer length — with its instrumental crescendo-outro building for over three solid minutes. Either way, it sticks out. Both the lyrics and John’s delivery are extremely raw. This is actually emphasised by the fact that there aren’t many lyrics at all — in fact, all we get is alternations of <em>“I want you”</em> and <em>“I want you so bad”</em>, with the occasional <em>“she’s so heavy”</em> that you can’t help but belt out while listening in the car. This song also happens to feature some of the most memorable and unqiue Beatles bass guitar work from Paul McCartney that we ever got the pleasure of hearing. To top it all off, at the height of the buildup, the song ends completely unresolved — the transition out is so jarring; leaving you so disoriented that you find yourself forced to fall into the easy comfort of <a href="https://www.youtube.com/watch?v=GKdl-GCsNJ0">Here Comes the Sun</a>, the next song on the album. Great stuff.</p>
+<p>A personal memory I associate with this album is picking up a CD copy with some friends at the end of a road trip to <a href="https://en.wikipedia.org/wiki/Birmingham">Birmingham</a> in the largest HMV I’d ever been in.<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a> Along with <a href="https://www.last.fm/music/The+Beatles/Rubber+Soul">Rubber Soul</a>, the drive home wouldn’t have been the same without it.</p>
+<p>Listen to Abbey Road. I’ll see you next Friday.</p>
+<p>Your time will come, Joni…</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Where I tried to not waste my encounter with a street view car. Watch this space…<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>From <a href="https://en.wikipedia.org/wiki/Abbey_Road#Critical_reception">Wikipedia</a> (16-04-2026): <em>It was voted number 8 in the third edition of Colin Larkin’s book All Time Top 1000 Albums (2000). Time included it in their 2006 list of the All-Time 100 Albums. In 2009, readers of Rolling Stone named Abbey Road the greatest Beatles album. In 2020, the magazine ranked the album at number 5 on its list of the “500 Greatest Albums of All Time”</em> […]<em>.</em><a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>My George bias showing clear as day.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>Suck it, Clapton.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>The one on Dale End, under the NCP multistorey.<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+      </div>
+    </div>
+
+
+    <div style="margin-top:0.5em;">
+      <h1 style="display:inline;">Archive</h1>
+      <a href="/music/atom.xml" style="margin-left:0.5em;">
+        <img width="20" height="20" src="/assets/rss.svg" alt="RSS logo" />
+      </a>
+    </div>
+    <div id="sotw-playlist" class="box flex-col" style="margin-bottom:0.5em;">
+      
+         <a href="/music/sotw/2026-04-10-long-haired-lady/" class="playlist-item flex-row">
+           <div class="playlist-item-info flex-row">
+             <img src="https://lastfm.freetls.fastly.net/i/u/770x0/dfaa72ddeb51d835f5ba2d1554d8adeb.jpg#dfaa72ddeb51d835f5ba2d1554d8adeb" width="70px" height="70px" />
+             <div class="flex-col" style="margin-left:1em">
+               <div class="song-title">Long Haired Lady</div>
+               <div>Paul & Linda McCartney</div>
+             </div>
+           </div>
+           2026-04-10
+         </a>
+      
+    </div>
+    <div style="text-align:end;display:block;">
+      <a href="https://www.last.fm/user/Piturnah/playlists/14531629">last.fm playlist</a>
+    </div>
+  </div>
+</body>
+</html>
