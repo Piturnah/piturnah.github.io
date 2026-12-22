@@ -9,6 +9,8 @@ executable site
                   , hakyll == 4.17.*
                   , pandoc == 3.*
                   , filepath == 1.5.*
+                  , bytestring == 0.12.*
+                  , crypton == 1.*
                   , skylighting == 0.14.*
                   , blaze-html == 0.9.*
                   , text == 2.*

@@ -1,6 +1,8 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 import Control.Monad (filterM)
+import Crypto.Hash (Digest, SHA1, hashlazy)
+import qualified Data.ByteString.Lazy as BL
 import Data.Maybe (isNothing)
 import qualified Data.Text as T
 import Hakyll
@@ -20,14 +22,22 @@ emptyItem :: Identifier -> Item String
 emptyItem = flip Item ""
 
 -- The default context, plus the highlighted source of this file for the
--- backdrop, and its line count to pace the scroll on the home page.
+-- backdrop, its line count to pace the scroll on the home page, and
+-- $hash("path")$ to bust browser caches of a stylesheet when it changes.
 siteContext :: Context String
 siteContext =
     defaultContext
         <> field "siteSource" (const siteSource)
         <> field "siteSourceLines" (const $ show . length . filter (== '\n') <$> siteSource)
+        <> functionField "hash" hashFile
   where
     siteSource = loadSnapshotBody "site.hs" "source"
+    hashFile [path] _ = contentHash <$> loadBody (fromFilePath path)
+    hashFile _ _ = fail "hash takes one path"
+
+-- The first 8 hex digits of the SHA-1 of a file's contents.
+contentHash :: BL.ByteString -> String
+contentHash = take 8 . show . (hashlazy :: BL.ByteString -> Digest SHA1)
 
 -- Render Haskell source as syntax-highlighted HTML, in blocks of 40 lines.
 -- Firefox only animates small elements smoothly, so the scrolling backdrop on
@@ -197,6 +207,8 @@ main = hakyll $ do
                     "_templates/sotw_archive_post.html"
                     siteContext
 
+    -- Stylesheets are loaded as bytes so that pages can hash them.
+    match "css/*.css" $ route idRoute >> compile getResourceLBS
     match "**.md" $ route mdRoute >> compileWith pandocCompiler
     match "**.html" $ route idRoute >> compileWith getResourceBody
     match "**" $ route idRoute >> compile copyFileCompiler

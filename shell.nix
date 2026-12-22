@@ -13,6 +13,7 @@ pkgs.mkShell {
     cabal-install
     (haskellPackages.ghcWithPackages (p: with p; [
       blaze-html
+      crypton
       hakyll
       pandoc
       skylighting
