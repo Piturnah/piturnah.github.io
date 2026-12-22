@@ -2,9 +2,12 @@
 
 import Control.Monad (filterM)
 import Data.Maybe (isNothing)
+import qualified Data.Text as T
 import Hakyll
 import Hakyll.Core.Compiler.Internal (compilerNoResult)
+import qualified Skylighting as S
 import System.FilePath
+import Text.Blaze.Html.Renderer.String (renderHtml)
 import Text.Pandoc.Options
 
 emptyField :: String -> Context a
@@ -16,11 +19,34 @@ stringField name f = field name $ pure . f
 emptyItem :: Identifier -> Item String
 emptyItem = flip Item ""
 
--- | The default context, plus the escaped source of this file for the backdrop.
+-- The default context, plus the highlighted source of this file for the
+-- backdrop, and its line count to pace the scroll on the home page.
 siteContext :: Context String
 siteContext =
     defaultContext
-        <> field "siteSource" (const $ loadSnapshotBody "site.hs" "source")
+        <> field "siteSource" (const siteSource)
+        <> field "siteSourceLines" (const $ show . length . filter (== '\n') <$> siteSource)
+  where
+    siteSource = loadSnapshotBody "site.hs" "source"
+
+-- Render Haskell source as syntax-highlighted HTML, in blocks of 40 lines.
+-- Firefox only animates small elements smoothly, so the scrolling backdrop on
+-- the home page moves each block on its own.
+highlightHaskell :: Item String -> Compiler (Item String)
+highlightHaskell = traverse $ \src -> do
+    syntax <-
+        maybe (fail "no Haskell syntax") pure $
+            S.lookupSyntax "haskell" S.defaultSyntaxMap
+    either fail (pure . concatMap render . chunksOf 40) $
+        S.tokenize (S.TokenizerConfig S.defaultSyntaxMap False) syntax $
+            T.stripEnd (T.pack src)
+  where
+    -- End each block with exactly one newline, so that inline they read as
+    -- one file and the line count matches the layout.
+    render = renderHtml . S.formatHtmlInline opts . (++ [[]])
+    -- Stop highlight.js on blog pages from re-highlighting it.
+    opts = S.defaultFormatOpts{S.codeClasses = ["nohighlight"]}
+    chunksOf n = takeWhile (not . null) . map (take n) . iterate (drop n)
 
 mdRoute :: Routes
 mdRoute = customRoute $ (</> "index.html") . dropExtension . toFilePath
@@ -156,10 +182,10 @@ main = hakyll $ do
 
     match "site.hs" $ do
         route (constRoute "site.hs/index.html")
-        compile $
-            fmap escapeHtml <$> getResourceBody
-                >>= saveSnapshot "source"
-                >>= applyTemplate "<pre>$body$</pre>" defaultContext
+        compile $ do
+            source <- getResourceBody
+            _ <- highlightHaskell source >>= saveSnapshot "source"
+            applyTemplate "<pre>$body$</pre>" defaultContext $ escapeHtml <$> source
 
     -- Compile the SOTWs.
     match "music/sotw/**.md" $ do

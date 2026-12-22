@@ -135,13 +135,53 @@ nav ul li { float: left; }
     margin: 0;
     padding: 1lh 1em 0;
     overflow: hidden;
-    color: #75715e;
+    color: #A6E22E;
     opacity: 0.35;
     /* Sized to the viewport so it stays put when the page is zoomed. */
     font: 1.4vh/1.35 "iosevka", monospace;
     user-select: none;
     pointer-events: none;
 }
+
+.backdrop code { font: inherit; }
+
+/*
+ * On the home page the source is laid out twice, each copy led by a blank line
+ * that stands in for the top padding, and every block of it moves up by one
+ * copy to loop forever. Blocks move separately because Firefox only animates
+ * small elements smoothly. The template sets --lines to the source's line
+ * count, so the rate stays fixed.
+ */
+.backdrop-scroll {
+    --seconds-per-line: 1.5s;
+    padding-top: 0;
+}
+
+.backdrop-scroll > span {
+    display: block;
+    padding-top: 1lh;
+}
+
+.backdrop-scroll code {
+    display: block;
+    animation: backdrop-scroll calc((var(--lines) + 1) * var(--seconds-per-line)) linear infinite;
+}
+
+/* One copy is its lines plus the leading blank line. */
+@keyframes backdrop-scroll {
+    to { transform: translateY(calc((var(--lines) + 1) * -1lh)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backdrop-scroll code { animation: none; }
+}
+
+/* Skylighting token classes, in Monokai. */
+.backdrop :is(.kw, .cf, .op, .ot) { color: #F92672; }
+.backdrop :is(.dt, .fu, .bu) { color: #66D9EF; }
+.backdrop :is(.st, .ch, .ss, .vs) { color: #E6DB74; }
+.backdrop :is(.dv, .bn, .fl, .cn) { color: #AE81FF; }
+.backdrop .co { color: #75715e; font-style: italic; }
 
 .footer-warning {
     width: 100%;
