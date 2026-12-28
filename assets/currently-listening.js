@@ -1,5 +1,5 @@
 // Shows what I'm listening to, from pitapi's `/scrobble-events/{user_id}` stream.
-// Expects elements with IDs `currently-listening` (text) and `playing-vinyl` (cover art).
+// Expects elements with IDs `currently-listening` (text) and `playing-cd` (cover art).
 // pitapi sends the current track on connecting and again whenever it changes, holding a new
 // track back until its cover is ready, so the page follows along without refreshing.
 
@@ -33,7 +33,7 @@ function show_track(track) {
         return;
     }
     const field = document.getElementById("currently-listening");
-    const vinyl = document.getElementById("playing-vinyl");
+    const cd = document.getElementById("playing-cd");
 
     // Built with DOM nodes rather than `innerHTML`, so names are always shown as text.
     const link = document.createElement("a");
@@ -43,17 +43,17 @@ function show_track(track) {
     if (track.now_playing) {
         field.replaceChildren("I'm currently listening to ", link, `, by ${track.artist}.`);
         if (track.image) {
-            vinyl.style.backgroundImage = `url("${track.image}")`;
+            cd.style.backgroundImage = `url("${track.image}")`;
             // Assigned rather than added, so a later track replaces this one's link.
-            vinyl.onclick = () => (window.location.href = track.url);
-            vinyl.style.display = "block";
+            cd.onclick = () => (window.location.href = track.url);
+            cd.style.display = "block";
         } else {
-            // No cover art, so hide the vinyl rather than show an empty or default one.
-            vinyl.style.display = "none";
+            // No cover art, so hide the CD rather than show an empty or default one.
+            cd.style.display = "none";
         }
     } else {
-        // Nothing is playing any more, so the vinyl would be out of date.
-        vinyl.style.display = "none";
+        // Nothing is playing any more, so the CD would be out of date.
+        cd.style.display = "none";
         const ago = timeSince(new Date(track.listened_at * 1000));
         field.replaceChildren(
             "The last track I listened to was ",

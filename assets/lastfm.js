@@ -8,10 +8,10 @@ function get_lastfm() {
 
             if (result["@attr"]?.nowplaying === "true") {
                 field.innerHTML = `I'm currently listening to <a href="${result.url}">${result.name}</a>, by ${result.artist["#text"]}.`;
-                const vinyl = document.getElementById("playing-vinyl")
-                vinyl.addEventListener("click", (ev) => window.location.href = result.url);
-                vinyl.style.backgroundImage = `url(${result.image[1]["#text"]})`;
-                vinyl.style.display = "block";
+                const cd = document.getElementById("playing-cd")
+                cd.addEventListener("click", (ev) => window.location.href = result.url);
+                cd.style.backgroundImage = `url(${result.image[1]["#text"]})`;
+                cd.style.display = "block";
             } else {
                 field.innerHTML = `The last track I listened to was <a href="${result.url}">${result.name}</a> by ${result.artist["#text"]}, ${timeSince(new Date(result.date.uts * 1000))} ago.`;
             }

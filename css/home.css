@@ -56,59 +56,59 @@
 }
 
 /*
- * The record that spins beside "currently listening", showing the album art.
+ * The CD that spins beside "currently listening", showing the album art.
  * assets/currently-listening.js shows it while a track with album art is playing.
  */
 
-#playing-vinyl {
-    --vinyl-size: 2.3em;
-    --vinyl-inner-size: calc(var(--vinyl-size) / 4);
-    --vinyl-hole-size: calc(var(--vinyl-size) / 10);
-    --vinyl-colour: #ffffff55;
+#playing-cd {
+    --cd-size: 2.3em;
+    --cd-inner-size: calc(var(--cd-size) / 4);
+    --cd-hole-size: calc(var(--cd-size) / 10);
+    --cd-colour: #ffffff55;
 
     border-radius: 50%;
     position: absolute;
     display: none;
     margin: 0 auto;
-    width: var(--vinyl-size);
-    height: var(--vinyl-size);
-    border: 4px solid var(--vinyl-colour);
+    width: var(--cd-size);
+    height: var(--cd-size);
+    border: 4px solid var(--cd-colour);
     background-image: url("https://lastfm.freetls.fastly.net/i/u/64s/21394faeb4c2e3696ac5c2bfb6e93672.jpg");
     background-repeat: no-repeat;
     background-size: cover;
     background-clip: padding-box;
     z-index: -1;
-    left: calc(var(--vinyl-size) * -1 - 0.75em);
+    left: calc(var(--cd-size) * -1 - 0.75em);
     bottom: 20px;
 }
 
-/* The label and the spindle hole, each centred on the record. */
+/* The inner ring and the hole, each centred on the CD. */
 #playing-inner {
     border-radius: 50%;
     position: relative;
-    top: calc((100% - var(--vinyl-inner-size)) / 2);
-    left: calc((100% - var(--vinyl-inner-size)) / 2);
-    width: var(--vinyl-inner-size);
-    height: var(--vinyl-inner-size);
-    background: var(--vinyl-colour);
+    top: calc((100% - var(--cd-inner-size)) / 2);
+    left: calc((100% - var(--cd-inner-size)) / 2);
+    width: var(--cd-inner-size);
+    height: var(--cd-inner-size);
+    background: var(--cd-colour);
 }
 
 #playing-hole {
     border-radius: 50%;
     position: relative;
-    top: calc((100% - var(--vinyl-hole-size)) / 2);
-    left: calc((100% - var(--vinyl-hole-size)) / 2);
-    width: var(--vinyl-hole-size);
-    height: var(--vinyl-hole-size);
+    top: calc((100% - var(--cd-hole-size)) / 2);
+    left: calc((100% - var(--cd-hole-size)) / 2);
+    width: var(--cd-hole-size);
+    height: var(--cd-hole-size);
     background: var(--bg);
 }
 
-#playing-vinyl:hover {
+#playing-cd:hover {
     border-color: var(--red);
     cursor: pointer;
 }
 
-#playing-vinyl:hover #playing-inner {
+#playing-cd:hover #playing-inner {
     background: var(--red);
 }
 
