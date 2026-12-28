@@ -208,7 +208,7 @@ nav ul {
 .backdrop .co { color: var(--grey); font-style: italic; }
 
 /*
- * On the home page the source is laid out twice, each copy led by a blank line
+ * Where it scrolls, the source is laid out twice, each copy led by a blank line
  * that stands in for the top padding, and every block of it moves up by one
  * copy to loop forever. Blocks move separately because Firefox only animates
  * small elements smoothly. The template sets --lines to the source's line
