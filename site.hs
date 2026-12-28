@@ -207,6 +207,10 @@ main = hakyll $ do
                     "_templates/sotw_archive_post.html"
                     siteContext
 
+    match "palette/index.html" . version "colours" $ do
+        route $ constRoute "colours/index.html"
+        compileWith getResourceBody
+
     -- Stylesheets are loaded as bytes so that pages can hash them.
     match "css/*.css" $ route idRoute >> compile getResourceLBS
     match "**.md" $ route mdRoute >> compileWith pandocCompiler

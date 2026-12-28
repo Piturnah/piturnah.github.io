@@ -10,6 +10,10 @@ Piturnah is the name I've been using online since around 2014, after I came up w
 
 [Iosevka](https://typeof.net/Iosevka/). It's beautiful enough that I will totally disrespect your bandwidth for it.
 
+## What's the colour scheme?
+
+[Gruvbox](https://github.com/morhetz/gruvbox), largely. For a more precise list of colours on the site you can check [/palette](/palette). Older versions of the site used [monokai](https://monokai.pro/), for many years after I stopped using it day to day in my configs.
+
 ## What's the favicon?
 
 The water droplet icon I made for the game I submitted for my first ever game jam, which was the 45th [Ludum Dare](https://en.wikipedia.org/wiki/Ludum_Dare). You can find the jam submission [here](https://ldjam.com/events/ludum-dare/45/start-with-rain), or play it embedded [on this site](/start-with-rain/).
