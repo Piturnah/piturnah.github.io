@@ -33,7 +33,7 @@
 
 #sotw-disc {
     --disc-size: calc(var(--sotw-case-size) * 0.95);
-    --ridge-col: #191919;
+    --ridge-col: #1d2021;
     position: absolute;
     width: var(--disc-size);
     height: var(--disc-size);
@@ -108,7 +108,7 @@
     left: calc((100% - var(--hole-size)) / 2);
     width: var(--hole-size);
     height: var(--hole-size);
-    background: #272822;
+    background: #282828;
     border-radius: 50%;
     z-index: 1;
 }
@@ -139,7 +139,7 @@
 #sotw-titles { z-index: 3; }
 
 :root {
-    --grey: #75715e;
+    --grey: #928374;
 }
 
 #sotw-titles h2 { margin: 0; }
@@ -163,7 +163,7 @@
 }
 
 .playlist-item {
-    color: #d6d6d6;
+    color: #ebdbb2;
     justify-content: space-between;
     align-items: center;
     padding: 0.5em 1em;

@@ -39,16 +39,16 @@
     left: calc((100% - var(--vinyl-hole-size)) / 2);
     width: var(--vinyl-hole-size);
     height: var(--vinyl-hole-size);
-    background: #272822;
+    background: #282828;
 }
 
 #playing-vinyl:hover {
-    border-color: #F92672;
+    border-color: #fb4934;
     cursor: pointer;
 }
 
 #playing-vinyl:hover #playing-inner {
-    background: #F92672;
+    background: #fb4934;
 }
 
 .spin-animation {
