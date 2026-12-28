@@ -23,7 +23,7 @@ emptyItem = flip Item ""
 
 -- The default context, plus the highlighted source of this file for the
 -- backdrop, its line count to pace the scroll on the home page, and
--- $hash("path")$ to bust browser caches of a stylesheet when it changes.
+-- $hash("path")$ to bust browser caches of a file when it changes.
 siteContext :: Context String
 siteContext =
     defaultContext
@@ -211,8 +211,8 @@ main = hakyll $ do
         route $ constRoute "colours/index.html"
         compileWith getResourceBody
 
-    -- Stylesheets are loaded as bytes so that pages can hash them.
-    match "css/*.css" $ route idRoute >> compile getResourceLBS
+    -- Stylesheets and scripts are loaded as bytes so that pages can hash them.
+    match ("css/*.css" .||. "assets/**.js") $ route idRoute >> compile getResourceLBS
     match "**.md" $ route mdRoute >> compileWith pandocCompiler
     match "**.html" $ route idRoute >> compileWith getResourceBody
     match "**" $ route idRoute >> compile copyFileCompiler

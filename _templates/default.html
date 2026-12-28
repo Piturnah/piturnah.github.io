@@ -23,7 +23,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/haskell.min.js"></script>
 
   <script type="module">
-    import fasm from '/assets/syntax/fasm.js';
+    import fasm from '/assets/syntax/fasm.js?v=$hash("assets/syntax/fasm.js")$';
 
     window.hljs.registerLanguage('fasm', fasm);
     window.hljs.highlightAll();
