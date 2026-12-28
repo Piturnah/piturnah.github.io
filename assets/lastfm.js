@@ -9,7 +9,7 @@ function get_lastfm() {
             if (result["@attr"]?.nowplaying === "true") {
                 field.innerHTML = `I'm currently listening to <a href="${result.url}">${result.name}</a>, by ${result.artist["#text"]}.`;
                 const cd = document.getElementById("playing-cd")
-                cd.addEventListener("click", (ev) => window.location.href = result.url);
+                cd.href = result.url;
                 cd.style.backgroundImage = `url(${result.image[1]["#text"]})`;
                 cd.style.display = "block";
             } else {

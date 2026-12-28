@@ -44,8 +44,7 @@ function show_track(track) {
         field.replaceChildren("I'm currently listening to ", link, `, by ${track.artist}.`);
         if (track.image) {
             cd.style.backgroundImage = `url("${track.image}")`;
-            // Assigned rather than added, so a later track replaces this one's link.
-            cd.onclick = () => (window.location.href = track.url);
+            cd.href = track.url;
             cd.style.display = "block";
         } else {
             // No cover art, so hide the CD rather than show an empty or default one.

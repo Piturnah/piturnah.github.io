@@ -105,7 +105,6 @@
 
 #playing-cd:hover {
     border-color: var(--red);
-    cursor: pointer;
 }
 
 #playing-cd:hover #playing-inner {
