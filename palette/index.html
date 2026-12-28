@@ -2,7 +2,7 @@
 title: Palette
 ---
 <style>
-  .palette h2 { color: #fabd2f; margin: 1.5em 0 0.5em; }
+  .palette h2 { color: var(--yellow); margin: 1.5em 0 0.5em; }
   .swatches {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
@@ -13,8 +13,8 @@ title: Palette
     border: 1px solid #504945;
   }
   .swatch .label { margin-top: 0.3em; line-height: 1.3; }
-  .palette .swatch code { display: block; color: #ebdbb2; }
-  .palette .swatch span { display: block; color: #928374; font-size: 0.85em; }
+  .palette .swatch code { display: block; color: var(--fg); }
+  .palette .swatch span { display: block; color: var(--grey); font-size: 0.85em; }
 </style>
 
 <div class="palette">
@@ -28,11 +28,11 @@ title: Palette
   <h2>Backgrounds</h2>
   <div class="swatches">
     <div class="swatch">
-      <div class="chip" style="background: #282828"></div>
+      <div class="chip" style="background: var(--bg)"></div>
       <div class="label"><code>#282828</code><span>background</span></div>
     </div>
     <div class="swatch">
-      <div class="chip" style="background: #1d2021"></div>
+      <div class="chip" style="background: var(--bg-dark)"></div>
       <div class="label"><code>#1d2021</code><span>header, panels</span></div>
     </div>
   </div>
@@ -40,23 +40,23 @@ title: Palette
   <h2>Text</h2>
   <div class="swatches">
     <div class="swatch">
-      <div class="chip" style="background: #ebdbb2"></div>
+      <div class="chip" style="background: var(--fg)"></div>
       <div class="label"><code>#ebdbb2</code><span>body text</span></div>
     </div>
     <div class="swatch">
-      <div class="chip" style="background: #fabd2f"></div>
+      <div class="chip" style="background: var(--yellow)"></div>
       <div class="label"><code>#fabd2f</code><span>headings, main text</span></div>
     </div>
     <div class="swatch">
-      <div class="chip" style="background: #928374"></div>
+      <div class="chip" style="background: var(--grey)"></div>
       <div class="label"><code>#928374</code><span>muted, comments</span></div>
     </div>
     <div class="swatch">
-      <div class="chip" style="background: #a89984"></div>
+      <div class="chip" style="background: var(--grey-light)"></div>
       <div class="label"><code>#a89984</code><span>Mastodon text</span></div>
     </div>
     <div class="swatch">
-      <div class="chip" style="background: #7c6f64"></div>
+      <div class="chip" style="background: var(--grey-dark)"></div>
       <div class="label"><code>#7c6f64</code><span>Mastodon links</span></div>
     </div>
   </div>
@@ -64,15 +64,15 @@ title: Palette
   <h2>Accents</h2>
   <div class="swatches">
     <div class="swatch">
-      <div class="chip" style="background: #fb4934"></div>
+      <div class="chip" style="background: var(--red)"></div>
       <div class="label"><code>#fb4934</code><span>accent, keywords</span></div>
     </div>
     <div class="swatch">
-      <div class="chip" style="background: #7fb4ca"></div>
+      <div class="chip" style="background: var(--link)"></div>
       <div class="label"><code>#7fb4ca</code><span>links</span></div>
     </div>
     <div class="swatch">
-      <div class="chip" style="background: #fe8019"></div>
+      <div class="chip" style="background: var(--orange)"></div>
       <div class="label"><code>#fe8019</code><span>favourites hover</span></div>
     </div>
   </div>
@@ -80,15 +80,15 @@ title: Palette
   <h2>Backdrop</h2>
   <div class="swatches">
     <div class="swatch">
-      <div class="chip" style="background: #b8bb26"></div>
+      <div class="chip" style="background: var(--green)"></div>
       <div class="label"><code>#b8bb26</code><span>code</span></div>
     </div>
     <div class="swatch">
-      <div class="chip" style="background: #83a598"></div>
+      <div class="chip" style="background: var(--blue)"></div>
       <div class="label"><code>#83a598</code><span>types</span></div>
     </div>
     <div class="swatch">
-      <div class="chip" style="background: #d3869b"></div>
+      <div class="chip" style="background: var(--purple)"></div>
       <div class="label"><code>#d3869b</code><span>numbers, constants</span></div>
     </div>
   </div>

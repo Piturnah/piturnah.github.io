@@ -1,0 +1,124 @@
+/*
+ * Content pages: blog posts, the blog index, the FAQ and other Markdown pages,
+ * and the music pages. Loaded after main.css.
+ */
+
+:root {
+    --box-bg: #00000080;
+}
+
+/* Layout: a column clear of the fixed header. */
+
+body {
+    font-family: "iosevka-etoile";
+    margin-top: 4.67em;
+}
+
+.main-content {
+    width: 52.1875rem;
+    margin: auto;
+    padding-bottom: 0.5rem;
+}
+
+.box {
+    margin: auto;
+    font-size: 1em;
+}
+
+/* Text */
+
+h1, h2, h3 {
+    text-shadow: .05em .05em 2px var(--red);
+}
+
+p { line-height: 1.5; }
+
+blockquote {
+    margin-inline: 0;
+    padding-left: 1em;
+    border-left: 0.2em solid var(--red);
+    font-style: italic;
+}
+
+blockquote code {
+    font-style: normal;
+}
+
+p > code {
+    color: var(--yellow);
+    background: #00000033;
+    padding: 0.15em 0.4em;
+    border-radius: 0.35em;
+    text-shadow: 1px 1px 5px black;
+    box-shadow: inset 2px 2px 3px 0.2px black;
+}
+
+/* main.css makes lists in boxes bigger; keep them normal size here. */
+ul, .box > ul { font-size: 1rem; }
+
+li { color: var(--fg); }
+
+.main-content ul {
+    list-style-type: initial;
+    margin-left: 1em;
+    list-style-position: inside;
+}
+
+figure {
+    display: block;
+    max-width: 60%;
+    margin: auto;
+    margin-top: 2em;
+    margin-bottom: 2em;
+}
+
+figure img {
+    max-width: 100%;
+    box-shadow: 10px 10px 15px black;
+    border-radius: 7px;
+}
+
+/* Post metadata: the unlisted marker and the {-# PUBLISHED date #-} line. */
+
+.unlisted { color: var(--red); }
+
+.pragma { color: var(--grey); }
+.pragma::before { content: "\7b-# " attr(data-key) " "; }
+.pragma::after { content: " #-\7d"; }
+
+/* The blog index. */
+
+.plain {
+    font-family: "iosevka-slab";
+}
+
+.plain-list {
+    list-style-type: none;
+}
+
+.plain-list li {
+    color: var(--yellow);
+    list-style-type: none;
+}
+
+/*
+ * Mastodon comments, drawn by the mastodon-comments script. It adds its own
+ * stylesheet after this one, so overriding its rules takes !important.
+ */
+
+mastodon-comments {
+    --font-color: var(--grey-light);
+    --block-background-color: var(--box-bg);
+    --block-border-width: 0px;
+    --block-border-radius: 0px;
+}
+
+.mastodon-comment {
+    backdrop-filter: blur(10px);
+}
+
+.mastodon-comment .status a { color: var(--grey-dark) !important; }
+
+.mastodon-comment .status .replies a:hover { color: var(--purple) !important; }
+.mastodon-comment .status .reblogs a:hover { color: var(--green) !important; }
+.mastodon-comment .status .favourites a:hover { color: var(--orange) !important; }

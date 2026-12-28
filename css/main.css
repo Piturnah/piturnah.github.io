@@ -1,53 +1,86 @@
+/*
+ * Shared by every page: the palette, fonts, base element styles, the header,
+ * layout helpers and the site.hs backdrop.
+ */
+
+/* Palette: Gruvbox dark, plus a brighter blue for links. */
+:root {
+    --bg: #282828;
+    --bg-dark: #1d2021;
+    --fg: #ebdbb2;
+    --yellow: #fabd2f;
+    --grey: #928374;
+    --grey-light: #a89984;
+    --grey-dark: #7c6f64;
+    --red: #fb4934;
+    --orange: #fe8019;
+    --green: #b8bb26;
+    --blue: #83a598;
+    --purple: #d3869b;
+    --link: #7fb4ca;
+    --box-bg: #00000066;
+
+    color: var(--yellow);
+    font-variant-ligatures: normal;
+}
+
+/* Fonts */
+
 @font-face {
-  font-family: "iosevka";
-  src: url("/assets/fonts/Iosevka-Regular.woff2") format('woff2');
+    font-family: "iosevka";
+    src: url("/assets/fonts/Iosevka-Regular.woff2") format('woff2');
 }
 
 @font-face {
-  font-family: "iosevka";
-  src: url("/assets/fonts/Iosevka-Medium.woff2") format('woff2');
-  font-weight: 600;
+    font-family: "iosevka";
+    src: url("/assets/fonts/Iosevka-Medium.woff2") format('woff2');
+    font-weight: 600;
 }
 
 @font-face {
-  font-family: "iosevka";
-  src: url("/assets/fonts/Iosevka-SemiBold.woff2") format('woff2');
-  font-weight: 700;
+    font-family: "iosevka";
+    src: url("/assets/fonts/Iosevka-SemiBold.woff2") format('woff2');
+    font-weight: 700;
 }
 
 @font-face {
-  font-family: "iosevka-slab";
-  src: url("/assets/fonts/IosevkaSlab-Regular.woff2") format('woff2');
+    font-family: "iosevka-slab";
+    src: url("/assets/fonts/IosevkaSlab-Regular.woff2") format('woff2');
 }
 
 @font-face {
-  font-family: "iosevka-slab";
-  src: url("/assets/fonts/IosevkaSlab-Medium.woff2") format('woff2');
-  font-weight: 600;
+    font-family: "iosevka-slab";
+    src: url("/assets/fonts/IosevkaSlab-Medium.woff2") format('woff2');
+    font-weight: 600;
 }
 
 @font-face {
-  font-family: "iosevka-slab";
-  src: url("/assets/fonts/IosevkaSlab-SemiBold.woff2") format('woff2');
-  font-weight: 700;
+    font-family: "iosevka-slab";
+    src: url("/assets/fonts/IosevkaSlab-SemiBold.woff2") format('woff2');
+    font-weight: 700;
 }
 
 @font-face {
-  font-family: "iosevka-etoile";
-  src: url("/assets/fonts/IosevkaEtoile-Regular.woff2") format('woff2');
+    font-family: "iosevka-etoile";
+    src: url("/assets/fonts/IosevkaEtoile-Regular.woff2") format('woff2');
 }
 
 @font-face {
-  font-family: "iosevka-etoile";
-  src: url("/assets/fonts/IosevkaEtoile-Medium.woff2") format('woff2');
-  font-weight: 600;
+    font-family: "iosevka-etoile";
+    src: url("/assets/fonts/IosevkaEtoile-Medium.woff2") format('woff2');
+    font-weight: 600;
 }
 
 @font-face {
-  font-family: "iosevka-etoile";
-  src: url("/assets/fonts/IosevkaEtoile-Italic.woff2") format('woff2');
-  font-style: italic;
+    font-family: "iosevka-etoile";
+    src: url("/assets/fonts/IosevkaEtoile-Italic.woff2") format('woff2');
+    font-style: italic;
 }
+
+/*
+ * Base elements. The root font size shrinks on smaller screens, which scales
+ * everything sized in rem or em.
+ */
 
 html {
     font-size: 22px;
@@ -55,7 +88,6 @@ html {
 
 @media screen and (max-width: 1024px) {
     html { font-size: 12px; }
-    .show-big { display: none; }
 }
 
 @media screen and (max-width: 768px) {
@@ -64,7 +96,7 @@ html {
 
 body {
     margin: 0;
-    background: #282828;
+    background: var(--bg);
     font-family: "iosevka-slab", monospace;
     overflow-x: hidden;
 }
@@ -73,35 +105,29 @@ code {
     font-family: "iosevka-slab", monospace;
 }
 
+h1 {
+    margin: 0;
+}
+
+p { color: var(--fg); }
+
 ul {
     list-style-type: none;
     margin: 0;
     padding: 0;
 }
 
-a { color: #7fb4ca; }
+a { color: var(--link); }
+a:hover { color: var(--red); }
 
-.webring {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-}
-
-.webring > a {
-    text-decoration: none !important;
-}
-
-.home-button {
-    font-size: 0.93rem;
-    padding-left: 4em;
-}
+/* Header */
 
 header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #1d2021;
-    border-bottom: 1px solid #928374;
+    background: var(--bg-dark);
+    border-bottom: 1px solid var(--grey);
     font-weight: bold;
     padding: 0.67em 0em;
     position: fixed;
@@ -110,10 +136,15 @@ header {
     z-index: 10;
 }
 
-.home-button{ color: #fabd2f; }
+header a { text-decoration: none; color: var(--grey); }
 
-header a { text-decoration: none; color: #928374; }
-a:hover { color: #fb4934 }
+.home-button {
+    font-size: 0.93rem;
+    padding-left: 4em;
+    color: var(--yellow);
+}
+
+.domain { color: var(--link); }
 
 nav {
     font-size: 0.93rem;
@@ -125,9 +156,33 @@ nav ul {
     gap: 3.0em;
     align-items: center;
 }
-nav ul li { float: left; }
 
-/* The source of site.hs, inserted at build time. */
+/* Layout */
+
+.box {
+    margin-top: 1em;
+    background-color: var(--box-bg);
+    padding: 1em;
+    backdrop-filter: blur(10px);
+}
+
+.box > ul {
+    font-size: 1.13rem;
+    font-weight: 500;
+}
+
+.flex-row {
+    display: flex;
+    flex-direction: row;
+}
+
+.flex-col {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Backdrop: the source of site.hs, inserted at build time. */
+
 .backdrop {
     position: fixed;
     inset: 0;
@@ -135,7 +190,7 @@ nav ul li { float: left; }
     margin: 0;
     padding: 1lh 1em 0;
     overflow: hidden;
-    color: #b8bb26;
+    color: var(--green);
     opacity: 0.35;
     /* Sized to the viewport so it stays put when the page is zoomed. */
     font: 1.4vh/1.35 "iosevka", monospace;
@@ -144,6 +199,13 @@ nav ul li { float: left; }
 }
 
 .backdrop code { font: inherit; }
+
+/* Skylighting token classes. */
+.backdrop :is(.kw, .cf, .op, .ot) { color: var(--red); }
+.backdrop :is(.dt, .fu, .bu) { color: var(--blue); }
+.backdrop :is(.st, .ch, .ss, .vs) { color: var(--yellow); }
+.backdrop :is(.dv, .bn, .fl, .cn) { color: var(--purple); }
+.backdrop .co { color: var(--grey); font-style: italic; }
 
 /*
  * On the home page the source is laid out twice, each copy led by a blank line
@@ -174,104 +236,4 @@ nav ul li { float: left; }
 
 @media (prefers-reduced-motion: reduce) {
     .backdrop-scroll code { animation: none; }
-}
-
-/* Skylighting token classes, in Gruvbox. */
-.backdrop :is(.kw, .cf, .op, .ot) { color: #fb4934; }
-.backdrop :is(.dt, .fu, .bu) { color: #83a598; }
-.backdrop :is(.st, .ch, .ss, .vs) { color: #fabd2f; }
-.backdrop :is(.dv, .bn, .fl, .cn) { color: #d3869b; }
-.backdrop .co { color: #928374; font-style: italic; }
-
-.footer-warning {
-    width: 100%;
-    position: fixed;
-    bottom: 0;
-    height: 3em;
-    text-align: center;
-    align-items: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    margin: auto;
-    color: #fb4934
-}
-
-.container {
-    max-width: 52rem;
-    margin: auto;
-}
-
-.main-container h1 { text-align: center; }
-
-:root {
-    color: #fabd2f;
-    font-variant-ligatures: normal;
-}
-
-.main-container h2 { text-align: center; }
-
-.hero {
-    margin: auto;
-    margin-top: 3.33em;
-    width: fit-content;
-    top: 35vh;
-    left: 2em;
-    color: #fabd2f;
-    margin-bottom: 1em;
-}
-
-.hero .logo {
-    font-weight: bolder;
-    font-size: 2em;
-    text-shadow: .06em .06em 10px #000000;
-}
-
-.box {
-    margin-top: 1em;
-    background-color: #00000066;
-    padding: 1em;
-    backdrop-filter: blur(10px);
-}
-
-.hero .box { padding: 0.67em; margin-top: 0.67em; }
-
-.box > ul {
-    font-size: 1.13rem;
-    font-weight: 500;
-}
-
-.about {
-    font-family: "iosevka-etoile", monospace;
-}
-
-.about > h2 {
-    margin: 0;
-}
-
-.hero a {
-    text-decoration: underline;
-}
-
-h1 {
-    margin: 0;
-}
-
-.domain { color: #7fb4ca; }
-
-.simple-link {
-    text-decoration: none !important;
-    color: #fabd2f;
-}
-
-p { color: #ebdbb2; }
-
-.flex-row {
-    display: flex;
-    flex-direction: row;
-}
-
-.flex-col {
-    display: flex;
-    flex-direction: column;
 }

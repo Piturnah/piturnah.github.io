@@ -7,8 +7,8 @@
   <link rel="shortcut icon" href="/images/icon.png">
   <title>Piturnah.xyz | Music</title>
   <link rel="stylesheet" href="/css/main.css?v=$hash("css/main.css")$">
-  <link rel="stylesheet" href="/css/blog.css?v=$hash("css/blog.css")$">
-  <link rel="stylesheet" href="/css/sotw.css?v=$hash("css/sotw.css")$">
+  <link rel="stylesheet" href="/css/content.css?v=$hash("css/content.css")$">
+  <link rel="stylesheet" href="/css/music.css?v=$hash("css/music.css")$">
 
   <link rel="alternate" type="application/atom+xml" href="/music/atom.xml"> <!-- TODO: atom -->
 
@@ -21,18 +21,18 @@
   <div class="main-content">
     $partial("_templates/sotw_partial.html")$
 
-    <div style="margin-top:0.5em;">
-      <h1 style="display:inline;">Archive</h1>
-      <a href="/music/atom.xml" style="margin-left:0.5em;">
+    <div class="archive-heading">
+      <h1>Archive</h1>
+      <a href="/music/atom.xml">
         <img width="20" height="20" src="/assets/rss.svg" alt="RSS logo" />
       </a>
     </div>
-    <div id="sotw-playlist" class="box flex-col" style="margin-bottom:0.5em;">
+    <div id="sotw-playlist" class="box flex-col">
       $for(posts)$
          <a href="$url$" class="playlist-item flex-row">
            <div class="playlist-item-info flex-row">
              <img src="$coverSm$" width="70px" height="70px" />
-             <div class="flex-col" style="margin-left:1em">
+             <div class="playlist-item-text flex-col">
                <div class="song-title">$song$</div>
                <div>$artist$</div>
              </div>
@@ -41,7 +41,7 @@
          </a>
       $endfor$
     </div>
-    <div style="text-align:end;display:block;">
+    <div class="playlist-link">
       <a href="https://www.last.fm/user/Piturnah/playlists/14531629">last.fm playlist</a>
     </div>
   </div>
