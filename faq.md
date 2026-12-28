@@ -1,6 +1,6 @@
 # FAQ
 
-(last updated 2025-03-14)
+(last updated 2026-12-28)
 
 ## What does "Piturnah" mean?
 
