@@ -122,3 +122,54 @@ mastodon-comments {
 .mastodon-comment .status .replies a:hover { color: var(--purple) !important; }
 .mastodon-comment .status .reblogs a:hover { color: var(--green) !important; }
 .mastodon-comment .status .favourites a:hover { color: var(--orange) !important; }
+
+@media screen and (max-width: 768px) {
+    mastodon-comments { --comment-indent: 0.75rem; }
+
+    .mastodon-comment { padding: 1rem !important; }
+    .mastodon-comment .content { margin: 0.75rem 0 !important; }
+    .mastodon-comment .attachments,
+    .mastodon-comment .attachments > * { margin-inline: 0 !important; }
+
+    /* The avatar, with the name and date beside it and the handle below them. */
+    .mastodon-comment .author {
+        display: grid !important;
+        grid-template: "avatar name date" auto "avatar user user" auto / auto 1fr auto;
+        column-gap: 0.6rem;
+        align-items: baseline;
+        line-height: 1.25;
+    }
+    .mastodon-comment .author .details { display: contents !important; }
+    .mastodon-comment .author .avatar { grid-area: avatar; align-self: center; }
+    .mastodon-comment .author .avatar img {
+        display: block;
+        width: 2.5rem;
+        height: 2.5rem;
+        min-width: 0 !important;
+        margin: 0 !important;
+        object-fit: cover;
+    }
+    .mastodon-comment .author .name {
+        grid-area: name;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .mastodon-comment .author .user {
+        grid-area: user;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: "iosevka-slab", monospace;
+        font-size: 0.85rem !important;
+    }
+    /* Cut "2025-02-21 23:06:51" down to the date, its first 10 characters. */
+    .mastodon-comment .author .date {
+        grid-area: date;
+        width: 10ch;
+        overflow: hidden;
+        white-space: nowrap;
+        color: var(--grey);
+        font-family: "iosevka-slab", monospace;
+    }
+}
