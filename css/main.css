@@ -157,6 +157,83 @@ nav ul {
     align-items: center;
 }
 
+/* The menu button, and the name it gives the GitHub icon, are for small screens. */
+.menu-button, .nav-label { display: none; }
+
+/* On small screens the links drop down from a menu button. */
+@media screen and (max-width: 768px) {
+    header { padding: 0; }
+    .home-button { padding: 0.75em 1rem; font-size: 1rem; }
+
+    .menu-button {
+        display: block;
+        padding: 0.75rem 1rem;
+        border: 0;
+        background: none;
+        color: var(--grey);
+        cursor: pointer;
+    }
+    .menu-button svg {
+        display: block;
+        width: 1.5rem;
+        height: 1.5rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+    }
+
+    /*
+     * The bars wipe away one after another, then the cross draws itself in.
+     * Each stroke is one dash as long as itself, which the offset slides in and
+     * out of view. Closing the menu does the same in reverse.
+     */
+    .menu-button path {
+        stroke-dasharray: 1 2;
+        transition: stroke-dashoffset 0.16s ease-out var(--delay, 0s);
+    }
+    .menu-icon-bars path { --delay: 0.14s; }
+    .menu-icon-bars path:nth-child(2) { --delay: 0.19s; }
+    .menu-icon-bars path:nth-child(3) { --delay: 0.24s; }
+    .menu-icon-cross path { stroke-dashoffset: 1.01; }
+    .menu-icon-cross path:nth-child(1) { --delay: 0.07s; }
+
+    .menu-button[aria-expanded="true"] .menu-icon-bars path { --delay: 0s; stroke-dashoffset: 1.01; }
+    .menu-button[aria-expanded="true"] .menu-icon-bars path:nth-child(2) { --delay: 0.05s; }
+    .menu-button[aria-expanded="true"] .menu-icon-bars path:nth-child(3) { --delay: 0.1s; }
+    .menu-button[aria-expanded="true"] .menu-icon-cross path { --delay: 0.16s; stroke-dashoffset: 0; }
+    .menu-button[aria-expanded="true"] .menu-icon-cross path:nth-child(2) { --delay: 0.24s; }
+
+    /* A grid row can animate from nothing to the height of the links. */
+    nav {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition: grid-template-rows 0.25s ease, visibility 0.25s;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 0;
+        background: var(--bg-dark);
+        border-block: 1px solid var(--grey);
+        font-size: 1rem;
+    }
+    .menu-button[aria-expanded="true"] + nav {
+        grid-template-rows: 1fr;
+        visibility: visible;
+    }
+    nav ul { display: block; min-height: 0; overflow: hidden; }
+    nav li:first-child { padding-top: 0.5rem; }
+    nav li:last-child { padding-bottom: 0.5rem; }
+    nav a { display: block; padding: 0.75rem 1rem; }
+    nav svg { display: none; }
+    .nav-label { display: inline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    nav, .menu-button path { transition: none !important; }
+}
+
 /* Layout */
 
 .box {

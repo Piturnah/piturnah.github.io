@@ -1,7 +1,20 @@
 <header>
     <script src="/assets/header-scroll.js?v=$hash("assets/header-scroll.js")$"></script>
     <a href="/" class="home-button">piturnah<span class="domain">.xyz</span></a>
-    <nav>
+    <button class="menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g class="menu-icon-bars">
+                <path pathLength="1" d="M3 6h18" />
+                <path pathLength="1" d="M3 12h18" />
+                <path pathLength="1" d="M3 18h18" />
+            </g>
+            <g class="menu-icon-cross">
+                <path pathLength="1" d="M5 5l14 14" />
+                <path pathLength="1" d="M19 5L5 19" />
+            </g>
+        </svg>
+    </button>
+    <nav id="nav-links">
         <ul>
             <li><a href="https://ko-fi.com/piturnah">Ko-fi</a></li>
             <li><a href="/music">Music</a></li>
@@ -22,8 +35,10 @@
                         fill="currentColor"
                       />
                     </svg>
+                    <span class="nav-label">GitHub</span>
                 </a>
             </li>
         </ul>
     </nav>
+    <script src="/assets/nav-menu.js?v=$hash("assets/nav-menu.js")$"></script>
 </header>
