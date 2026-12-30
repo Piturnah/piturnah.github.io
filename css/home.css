@@ -1,0 +1,138 @@
+/* The home page. */
+
+.container {
+    width: min(52rem, 100% - 1rem);
+    margin: auto;
+}
+
+.hero {
+    margin: auto;
+    margin-top: 3.33em;
+    margin-bottom: 1em;
+    width: fit-content;
+}
+
+.hero .logo {
+    font-weight: bolder;
+    font-size: 2em;
+    text-shadow: .06em .06em 10px black;
+}
+
+.hero .box { padding: 0.67em; margin-top: 0.67em; }
+
+/* The list of links. */
+.box > ul {
+    font-size: 1.13rem;
+    font-weight: 500;
+}
+
+.webring {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.simple-link {
+    text-decoration: none;
+    color: var(--yellow);
+}
+
+.webring-caption { color: var(--grey); }
+
+@media screen and (max-width: 768px) {
+    .hero .logo { font-size: min(2em, 7vw); }
+    .hero .box > ul { font-size: 1rem; }
+
+    /* The caption goes on its own line below the links. */
+    .webring { flex-wrap: wrap; }
+    .webring-caption {
+        order: 1;
+        width: 100%;
+        margin-top: 0.5em;
+        text-align: center;
+        text-wrap: balance;
+    }
+}
+
+.music-link { white-space: nowrap; }
+
+.paper-note { font-size: 0.8em; }
+
+.about {
+    font-family: "iosevka-etoile", monospace;
+}
+
+.about > h2 {
+    margin: 0;
+}
+
+@media screen and (max-width: 1024px) {
+    .show-big { display: none; }
+}
+
+/*
+ * The CD that spins beside "currently listening", showing the album art.
+ * assets/currently-listening.js shows it while a track with album art is playing.
+ */
+
+#playing-cd {
+    --cd-size: 2.3em;
+    --cd-inner-size: calc(var(--cd-size) / 4);
+    --cd-hole-size: calc(var(--cd-size) / 10);
+    --cd-colour: #ffffff55;
+
+    border-radius: 50%;
+    position: absolute;
+    display: none;
+    width: var(--cd-size);
+    height: var(--cd-size);
+    border: 4px solid var(--cd-colour);
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-clip: padding-box;
+    z-index: -1;
+    left: calc(var(--cd-size) * -1 - 0.75em);
+    bottom: 20px;
+    animation: spin 10s infinite linear;
+}
+
+/* The inner ring and the hole, each centred on the CD. */
+#playing-inner {
+    border-radius: 50%;
+    position: relative;
+    top: calc((100% - var(--cd-inner-size)) / 2);
+    left: calc((100% - var(--cd-inner-size)) / 2);
+    width: var(--cd-inner-size);
+    height: var(--cd-inner-size);
+    background: var(--cd-colour);
+}
+
+#playing-hole {
+    border-radius: 50%;
+    position: relative;
+    top: calc((100% - var(--cd-hole-size)) / 2);
+    left: calc((100% - var(--cd-hole-size)) / 2);
+    width: var(--cd-hole-size);
+    height: var(--cd-hole-size);
+    background: var(--bg);
+}
+
+/* With no room beside the page, it goes in the corner of the box instead. */
+@media screen and (max-width: 1280px) {
+    #playing-cd {
+        z-index: 0;
+        inset: 0.5em 0.67em auto auto;
+    }
+}
+
+#playing-cd:hover {
+    border-color: var(--red);
+}
+
+#playing-cd:hover #playing-inner {
+    background: var(--red);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}

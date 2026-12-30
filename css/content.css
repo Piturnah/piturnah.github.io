@@ -1,0 +1,176 @@
+/*
+ * Content pages: blog posts, the blog index, the FAQ and other Markdown pages,
+ * and the music pages. Loaded after main.css.
+ */
+
+:root {
+    --box-bg: #00000080;
+    /* The room left above the page for the fixed header. */
+    --header-space: 4.67rem;
+}
+
+/* Layout: a column clear of the fixed header. */
+
+body {
+    font-family: "iosevka-etoile";
+    margin-top: var(--header-space);
+}
+
+.main-content {
+    width: min(52.1875rem, 100% - 1rem);
+    margin: auto;
+    padding-bottom: 0.5rem;
+}
+
+/* The header's links are a little bigger than on other pages. */
+nav ul { font-size: 1rem; }
+
+/* Text */
+
+h1, h2, h3 {
+    text-shadow: .05em .05em 2px var(--red);
+}
+
+p { line-height: 1.5; }
+
+/* Break long words and URLs, and scroll wide code and maths, to fit the page. */
+.main-content { overflow-wrap: break-word; }
+.main-content pre { overflow-x: auto; }
+mjx-container[display="true"] { overflow: auto hidden; }
+.main-content :is(.box, p) > img { max-width: 100%; }
+
+blockquote {
+    margin-inline: 0;
+    padding-left: 1em;
+    border-left: 0.2em solid var(--red);
+    font-style: italic;
+}
+
+blockquote code {
+    font-style: normal;
+}
+
+p > code {
+    color: var(--yellow);
+    background: #00000033;
+    padding: 0.15em 0.4em;
+    border-radius: 0.35em;
+    text-shadow: 1px 1px 5px black;
+    box-shadow: inset 2px 2px 3px 0.2px black;
+}
+
+li { color: var(--fg); }
+
+/* :where() lets a class like .plain-list override this. */
+:where(.main-content) ul {
+    list-style-type: initial;
+    margin-left: 1em;
+    list-style-position: inside;
+}
+
+figure {
+    /* Mostly 60% of the column, but the full width of a phone. */
+    max-width: min(100%, max(60%, 24rem));
+    margin: 2em auto;
+}
+
+figure img {
+    max-width: 100%;
+    box-shadow: 10px 10px 15px black;
+    border-radius: 7px;
+}
+
+/* Post metadata: the unlisted marker and the {-# PUBLISHED date #-} line. */
+
+.unlisted { color: var(--red); }
+
+.pragma { color: var(--grey); }
+.pragma::before { content: "\7b-# " attr(data-key) " "; }
+.pragma::after { content: " #-\7d"; }
+
+/* The blog index. */
+
+.plain {
+    font-family: "iosevka-slab";
+}
+
+.plain-list {
+    list-style-type: none;
+}
+
+.plain-list li {
+    color: var(--yellow);
+}
+
+/*
+ * Mastodon comments, drawn by the mastodon-comments script. It adds its own
+ * stylesheet after this one, so these rules start with an ID to outrank it.
+ */
+
+mastodon-comments {
+    --font-color: var(--grey-light);
+    --block-background-color: var(--box-bg);
+    --block-border-width: 0px;
+    --block-border-radius: 0px;
+}
+
+#mastodon-comments-list .mastodon-comment {
+    backdrop-filter: blur(10px);
+}
+
+#mastodon-comments-list .mastodon-comment .status a { color: var(--grey-dark); }
+
+#mastodon-comments-list .mastodon-comment .status .replies a:hover { color: var(--purple); }
+#mastodon-comments-list .mastodon-comment .status .reblogs a:hover { color: var(--green); }
+#mastodon-comments-list .mastodon-comment .status .favourites a:hover { color: var(--orange); }
+
+@media screen and (max-width: 768px) {
+    mastodon-comments { --comment-indent: 0.75rem; }
+
+    #mastodon-comments-list .mastodon-comment { padding: 1rem; }
+    #mastodon-comments-list .mastodon-comment .content { margin: 0.75rem 0; }
+    #mastodon-comments-list .mastodon-comment .attachments,
+    #mastodon-comments-list .mastodon-comment .attachments > * { margin-inline: 0; }
+
+    /* The avatar, with the name and date beside it and the handle below them. */
+    #mastodon-comments-list .mastodon-comment .author {
+        display: grid;
+        grid-template: "avatar name date" auto "avatar user user" auto / auto 1fr auto;
+        column-gap: 0.6rem;
+        align-items: baseline;
+        line-height: 1.25;
+    }
+    #mastodon-comments-list .mastodon-comment .author .details { display: contents; }
+    #mastodon-comments-list .mastodon-comment .author .avatar { grid-area: avatar; align-self: center; }
+    #mastodon-comments-list .mastodon-comment .author .avatar img {
+        display: block;
+        width: 2.5rem;
+        height: 2.5rem;
+        min-width: 0;
+        margin: 0;
+        object-fit: cover;
+    }
+    #mastodon-comments-list .mastodon-comment .author .name {
+        grid-area: name;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    #mastodon-comments-list .mastodon-comment .author .user {
+        grid-area: user;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: "iosevka-slab", monospace;
+        font-size: 0.85rem;
+    }
+    /* Cut "2025-02-21 23:06:51" down to the date, its first 10 characters. */
+    #mastodon-comments-list .mastodon-comment .author .date {
+        grid-area: date;
+        width: 10ch;
+        overflow: hidden;
+        white-space: nowrap;
+        color: var(--grey);
+        font-family: "iosevka-slab", monospace;
+    }
+}

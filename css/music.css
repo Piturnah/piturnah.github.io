@@ -1,0 +1,200 @@
+/* The music page and song-of-the-week posts. */
+
+/*
+ * Song of the week: the album case, with a record that slides out from behind
+ * it on hover, and the titles beside it.
+ */
+
+#sotw {
+    --sotw-case-size: 200px;
+}
+
+#sotw-header {
+    margin-bottom: 1em;
+    min-height: var(--sotw-case-size);
+}
+
+#sotw-album {
+    height: var(--sotw-case-size);
+    width: var(--sotw-case-size);
+    margin-right: 2rem;
+    flex-shrink: 0;
+    position: relative;
+}
+
+#sotw-album:hover {
+    cursor: pointer;
+}
+
+#sotw-case {
+    background-size: cover;
+    background-repeat: no-repeat;
+    height: var(--sotw-case-size);
+    width: var(--sotw-case-size);
+    box-shadow: 2px 2px 10px black;
+    position: relative;
+    z-index: 2;
+    transition: 0.5s ease-in-out;
+}
+
+/* The record, drawn as ridges, sticking out a tenth of the way past the case. */
+#sotw-disc {
+    --disc-size: calc(var(--sotw-case-size) * 0.95);
+    --ridge-col: var(--bg-dark);
+    position: absolute;
+    width: var(--disc-size);
+    height: var(--disc-size);
+    border-radius: 50%;
+    border: calc(var(--sotw-case-size) / 40) solid black;
+    top: 0;
+    right: calc(var(--sotw-case-size) / -10);
+    background: repeating-radial-gradient(
+        circle,
+        var(--ridge-col),
+        var(--ridge-col) 1px,
+        black 1px,
+        black 4px
+    );
+    z-index: 0;
+    transition: 0.5s ease-in-out;
+}
+
+/* The shadow turns back as the record turns, so it keeps falling the same way. */
+#sotw-disc-shadow {
+    width: 100%;
+    height: 100%;
+    box-shadow: 2px 2px 15px black;
+    border-radius: 50%;
+    position: absolute;
+    z-index: -1;
+    transition: 0.5s ease-in-out;
+}
+
+#sotw-album:hover #sotw-disc {
+    transform: translate(calc(var(--sotw-case-size) * 0.3), 0) rotate(120deg);
+}
+
+#sotw-album:hover #sotw-disc-shadow {
+    transform: rotate(-120deg);
+}
+
+#sotw-album:hover #sotw-case {
+    transform: translate(-10px, 0);
+}
+
+/*
+ * The smooth middle of the record, the label (the cover art, set inline) and
+ * the spindle hole, each centred inside the last.
+ */
+#sotw-disc-inner {
+    --inner-size: calc(var(--disc-size) / 2);
+    position: absolute;
+    top: calc((100% - var(--inner-size)) / 2);
+    left: calc((100% - var(--inner-size)) / 2);
+    width: var(--inner-size);
+    height: var(--inner-size);
+    background: black;
+    border-radius: 50%;
+}
+
+#sotw-disc-label {
+    --label-size: calc(var(--disc-size) / 3);
+    position: relative;
+    top: calc((100% - var(--label-size)) / 2);
+    left: calc((100% - var(--label-size)) / 2);
+    width: var(--label-size);
+    height: var(--label-size);
+    background: tomato;
+    background-size: cover;
+    border-radius: 50%;
+}
+
+#sotw-disc-hole {
+    --hole-size: calc(var(--disc-size) / 20);
+    position: relative;
+    top: calc((100% - var(--hole-size)) / 2);
+    left: calc((100% - var(--hole-size)) / 2);
+    width: var(--hole-size);
+    height: var(--hole-size);
+    background: var(--bg);
+    border-radius: 50%;
+    z-index: 1;
+}
+
+#sotw-titles {
+    width: 100%;
+    justify-content: space-between;
+    z-index: 3;
+}
+
+#sotw-titles h2,
+#sotw-titles h3 { margin: 0; }
+
+.sotw-date {
+    color: var(--grey);
+    text-shadow: 5px 5px 5px black;
+}
+
+@media screen and (max-width: 768px) {
+    #sotw { --sotw-case-size: 5.5rem; }
+    #sotw-album { margin-right: 1.25rem; }
+    #sotw-titles h1 { font-size: 1rem; }
+    #sotw-titles h2 { font-size: 1.1rem; }
+    #sotw-titles h2.sotw-date { font-size: 0.8rem; }
+    #sotw-titles h3 { font-size: 0.9rem; }
+}
+
+#footnotes {
+    font-size: 0.8em;
+}
+
+#footnotes p {
+    margin: 0.3em;
+}
+
+/* The archive of past songs on the music page. */
+
+.archive-heading { margin-top: 0.5em; }
+.archive-heading h1 { display: inline; }
+.archive-heading a { margin-left: 0.5em; }
+
+#sotw-playlist {
+    padding: 0.5em 0;
+    margin-bottom: 0.5em;
+}
+
+.playlist-item {
+    color: var(--fg);
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5em 1em;
+    transition: background 0.2s ease-in-out, color 0.2s ease-in-out;
+    text-decoration: none;
+}
+
+.playlist-item:hover {
+    background: #000000aa;
+}
+
+.playlist-item .song-title {
+    color: white;
+    font-weight: bold;
+    transition: color 0.2s ease-in-out;
+}
+
+.playlist-item:hover .song-title {
+    color: inherit;
+}
+
+.playlist-item-info {
+    align-items: center;
+}
+
+.playlist-item-text { margin-left: 1em; }
+
+.playlist-date {
+    margin-left: 1em;
+    white-space: nowrap;
+}
+
+.playlist-link { text-align: end; }

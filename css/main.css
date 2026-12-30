@@ -1,0 +1,316 @@
+/*
+ * Shared by every page: the palette, fonts, base element styles, the header,
+ * layout helpers and the site.hs backdrop.
+ */
+
+/* Palette: Gruvbox dark, plus a brighter blue for links. */
+:root {
+    --bg: #282828;
+    --bg-dark: #1d2021;
+    --fg: #ebdbb2;
+    --yellow: #fabd2f;
+    --grey: #928374;
+    --grey-light: #a89984;
+    --grey-dark: #7c6f64;
+    --red: #fb4934;
+    --orange: #fe8019;
+    --green: #b8bb26;
+    --blue: #83a598;
+    --purple: #d3869b;
+    --link: #7fb4ca;
+    --box-bg: #00000066;
+
+    color: var(--yellow);
+    font-variant-ligatures: normal;
+}
+
+/* Fonts */
+
+@font-face {
+    font-family: "iosevka";
+    src: url("/assets/fonts/Iosevka-Regular.woff2") format('woff2');
+}
+
+@font-face {
+    font-family: "iosevka-slab";
+    src: url("/assets/fonts/IosevkaSlab-Regular.woff2") format('woff2');
+}
+
+@font-face {
+    font-family: "iosevka-slab";
+    src: url("/assets/fonts/IosevkaSlab-SemiBold.woff2") format('woff2');
+    font-weight: 700;
+}
+
+@font-face {
+    font-family: "iosevka-etoile";
+    src: url("/assets/fonts/IosevkaEtoile-Regular.woff2") format('woff2');
+}
+
+@font-face {
+    font-family: "iosevka-etoile";
+    src: url("/assets/fonts/IosevkaEtoile-Medium.woff2") format('woff2');
+    font-weight: 600;
+}
+
+@font-face {
+    font-family: "iosevka-etoile";
+    src: url("/assets/fonts/IosevkaEtoile-Italic.woff2") format('woff2');
+    font-style: italic;
+}
+
+/*
+ * Base elements. The root font size shrinks on smaller screens, which scales
+ * everything sized in rem or em.
+ */
+
+html {
+    font-size: 22px;
+    /* Stop phones from enlarging text by themselves in landscape. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+@media screen and (max-width: 1024px) {
+    html { font-size: 18px; }
+}
+
+@media screen and (max-width: 768px) {
+    html { font-size: 16px; }
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    font-family: "iosevka-slab", monospace;
+    overflow-x: hidden;
+}
+
+code {
+    font-family: "iosevka-slab", monospace;
+}
+
+h1 {
+    margin: 0;
+}
+
+p { color: var(--fg); }
+
+ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+}
+
+a { color: var(--link); }
+a:hover { color: var(--red); }
+
+/* Header */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-dark);
+    border-bottom: 1px solid var(--grey);
+    font-weight: bold;
+    padding: 0.67em 0em;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 10;
+}
+
+header a { text-decoration: none; color: var(--grey); }
+
+.home-button {
+    font-size: 0.93rem;
+    padding-left: 4em;
+    color: var(--yellow);
+}
+
+.domain { color: var(--link); }
+
+nav {
+    font-size: 0.93rem;
+    padding-right: 4em;
+}
+
+nav ul {
+    display: flex;
+    gap: 3.0em;
+    align-items: center;
+}
+
+/* The menu button, and the name it gives the GitHub icon, are for small screens. */
+.menu-button, .nav-label { display: none; }
+
+/* On small screens the links drop down from a menu button. */
+@media screen and (max-width: 768px) {
+    header { padding: 0; }
+    .home-button { padding: 0.75em 1rem; font-size: 1rem; }
+
+    .menu-button {
+        display: block;
+        padding: 0.75rem 1rem;
+        border: 0;
+        background: none;
+        color: var(--grey);
+        cursor: pointer;
+    }
+    .menu-button svg {
+        display: block;
+        width: 1.5rem;
+        height: 1.5rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+    }
+
+    /*
+     * The bars wipe away one after another, then the cross draws itself in.
+     * Each stroke is one dash as long as itself, which the offset slides in and
+     * out of view. Closing the menu does the same in reverse.
+     */
+    .menu-button path {
+        stroke-dasharray: 1 2;
+        transition: stroke-dashoffset 0.16s ease-out var(--delay, 0s);
+    }
+    .menu-icon-bars path { --delay: 0.14s; }
+    .menu-icon-bars path:nth-child(2) { --delay: 0.19s; }
+    .menu-icon-bars path:nth-child(3) { --delay: 0.24s; }
+    .menu-icon-cross path { stroke-dashoffset: 1.01; }
+    .menu-icon-cross path:nth-child(1) { --delay: 0.07s; }
+
+    .menu-button[aria-expanded="true"] .menu-icon-bars path { --delay: 0s; stroke-dashoffset: 1.01; }
+    .menu-button[aria-expanded="true"] .menu-icon-bars path:nth-child(2) { --delay: 0.05s; }
+    .menu-button[aria-expanded="true"] .menu-icon-bars path:nth-child(3) { --delay: 0.1s; }
+    .menu-button[aria-expanded="true"] .menu-icon-cross path { --delay: 0.16s; stroke-dashoffset: 0; }
+    .menu-button[aria-expanded="true"] .menu-icon-cross path:nth-child(2) { --delay: 0.24s; }
+
+    /* A grid row can animate from nothing to the height of the links. */
+    nav {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition: grid-template-rows 0.25s ease, visibility 0.25s;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 0;
+        background: var(--bg-dark);
+        border-block: 1px solid var(--grey);
+        font-size: 1rem;
+    }
+    .menu-button[aria-expanded="true"] + nav {
+        grid-template-rows: 1fr;
+        visibility: visible;
+    }
+    nav ul { display: block; min-height: 0; overflow: hidden; }
+    nav li:first-child { padding-top: 0.5rem; }
+    nav li:last-child { padding-bottom: 0.5rem; }
+    nav a { display: block; padding: 0.75rem 1rem; }
+    nav svg { display: none; }
+    .nav-label { display: inline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    nav, .menu-button path { transition: none; }
+}
+
+/* Layout */
+
+.box {
+    background-color: var(--box-bg);
+    padding: 1em;
+    backdrop-filter: blur(10px);
+}
+
+.flex-row {
+    display: flex;
+    flex-direction: row;
+}
+
+.flex-col {
+    display: flex;
+    flex-direction: column;
+}
+
+/*
+ * An item in a tree drawn with box characters, whose text starts with a 3
+ * character branch. Wrapped lines are indented past the branch, and a column of
+ * the same characters runs down beside them to join it to the next one.
+ */
+.branch {
+    position: relative;
+    padding-left: 3ch;
+    text-indent: -3ch;
+}
+
+.branch:not(:last-child)::before {
+    content: "\2502\a\2502\a\2502\a\2502\a\2502\a\2502\a\2502\a\2502" / "";
+    position: absolute;
+    /* Skip the first line, as drawing over its branch would thicken it. */
+    inset: 1lh auto 0 0;
+    overflow: hidden;
+    text-indent: 0;
+    white-space: pre;
+}
+
+/* Backdrop: the source of site.hs, inserted at build time. */
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    margin: 0;
+    padding: 1lh 1em 0;
+    overflow: hidden;
+    color: var(--green);
+    opacity: 0.35;
+    /* Sized to the viewport so it stays put when the page is zoomed. */
+    font: 1.4vh/1.35 "iosevka", monospace;
+    user-select: none;
+    pointer-events: none;
+}
+
+.backdrop code { font: inherit; }
+
+/* Skylighting token classes. */
+.backdrop :is(.kw, .cf, .op, .ot) { color: var(--red); }
+.backdrop :is(.dt, .fu, .bu) { color: var(--blue); }
+.backdrop :is(.st, .ch, .ss, .vs) { color: var(--yellow); }
+.backdrop :is(.dv, .bn, .fl, .cn) { color: var(--purple); }
+.backdrop .co { color: var(--grey); font-style: italic; }
+
+/*
+ * Where it scrolls, the source is laid out twice, each copy led by a blank line
+ * that stands in for the top padding, and every block of it moves up by one
+ * copy to loop forever. Blocks move separately because Firefox only animates
+ * small elements smoothly. The template sets --lines to the source's line
+ * count, so the rate stays fixed.
+ */
+.backdrop-scroll {
+    --seconds-per-line: 1.5s;
+    padding-top: 0;
+}
+
+.backdrop-scroll > span {
+    display: block;
+    padding-top: 1lh;
+}
+
+.backdrop-scroll code {
+    display: block;
+    animation: backdrop-scroll calc((var(--lines) + 1) * var(--seconds-per-line)) linear infinite;
+}
+
+/* One copy is its lines plus the leading blank line. */
+@keyframes backdrop-scroll {
+    to { transform: translateY(calc((var(--lines) + 1) * -1lh)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backdrop-scroll code { animation: none; }
+}
