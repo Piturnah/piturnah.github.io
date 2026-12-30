@@ -1,20 +1,11 @@
-var hidden = false;
-var header = document.querySelector("header");
-var offset = window.pageYOffset;
-var prevOffset = offset;
-var defaultDisplay = header.style.display;
-var defaultTransform = header.style.transform;
+// Lets the header scroll away with the page, and brings it back on scrolling up.
 
-window.addEventListener("scroll", function(e) {
-    change_display();
-});
+const header = document.querySelector("header");
+let offset = window.scrollY;
+let prevOffset = offset;
 
-function change_display() {
-    if (offset > prevOffset) {
-        header.style.transform = "translate3d(0px,"+-window.pageYOffset+"px, 0px)";
-    } else {
-        header.style.transform = defaultTransform;
-    }
+window.addEventListener("scroll", () => {
+    header.style.transform = offset > prevOffset ? `translate3d(0px, ${-window.scrollY}px, 0px)` : "";
     prevOffset = offset;
-    offset = window.pageYOffset;
-}
+    offset = window.scrollY;
+});

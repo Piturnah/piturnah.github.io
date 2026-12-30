@@ -32,26 +32,8 @@
 }
 
 @font-face {
-    font-family: "iosevka";
-    src: url("/assets/fonts/Iosevka-Medium.woff2") format('woff2');
-    font-weight: 600;
-}
-
-@font-face {
-    font-family: "iosevka";
-    src: url("/assets/fonts/Iosevka-SemiBold.woff2") format('woff2');
-    font-weight: 700;
-}
-
-@font-face {
     font-family: "iosevka-slab";
     src: url("/assets/fonts/IosevkaSlab-Regular.woff2") format('woff2');
-}
-
-@font-face {
-    font-family: "iosevka-slab";
-    src: url("/assets/fonts/IosevkaSlab-Medium.woff2") format('woff2');
-    font-weight: 600;
 }
 
 @font-face {
@@ -234,21 +216,15 @@ nav ul {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    nav, .menu-button path { transition: none !important; }
+    nav, .menu-button path { transition: none; }
 }
 
 /* Layout */
 
 .box {
-    margin-top: 1em;
     background-color: var(--box-bg);
     padding: 1em;
     backdrop-filter: blur(10px);
-}
-
-.box > ul {
-    font-size: 1.13rem;
-    font-weight: 500;
 }
 
 .flex-row {

@@ -2,9 +2,7 @@
   <li>
     Recent Blog Entries <a class="show-big" href="/atom.xml"><img width="20" height="20" src="/assets/rss.svg" alt="RSS logo" /></a>
       <ul>
-        $for(posts)$
-          <li class="branch">$bullet$ [$published$] <a href="$url$">$title$</a></li>
-        $endfor$
+        $partial("_templates/post_list.html")$
       </ul>
   </li>
   <li>
@@ -28,7 +26,7 @@
       <li class="branch">&#x251c;&#x2500; [2025] (self-pub) <a href="/patagonia/paper.pdf">Introducing Patagonia</a> <!--:
           <span class="paper-note">
               A purely functional programming language with user-defined handling of linearly parameterised algebraic theories
-          </span>-->
+          </span>--></li>
       <li class="branch">&#x251c;&#x2500; [2025] (preprint) <a href="/sigbovik-floorplan/paper.pdf">FLOORPLAN</a>
           <span class="paper-note">
                 with <a href="https://anna-maths.xyz">A Williams</a>

@@ -20,12 +20,10 @@ export default function fasm(hljs) {
       'ifdefined', 'ifused', 'ifnotused',
       'match', 'irp', 'irps', 'irpv',
       'restore', 'local', 'forward',
-      'reverse', 'common', 'extrn',
+      'reverse',
 
       // Data and memory directives
-      'align', 'virtual', 'load', 'store',
-      'rb', 'rw', 'rd', 'rq', 'rt',
-      'du', 'dp', 'dq', 'dt',
+      'align',
 
       // FASM operators
       'and', 'or', 'xor', 'not',
@@ -99,10 +97,9 @@ export default function fasm(hljs) {
   const INSTRUCTIONS = [
     // Data movement
     'mov', 'movzx', 'movsx', 'movsxd',
-    'movbe', 'movsb', 'movsw', 'movsd',
-    'movsq', 'movd', 'movq', 'movaps',
+    'movbe', 'movd', 'movq', 'movaps',
     'movups', 'movapd', 'movupd',
-    'movdqa', 'movdqu', 'movss', 'movsd',
+    'movdqa', 'movdqu', 'movss',
     'lea', 'xchg', 'bswap', 'xlat',
 
     // Stack
@@ -176,7 +173,6 @@ export default function fasm(hljs) {
     // Flags
     'clc', 'stc', 'cmc', 'cld', 'std',
     'cli', 'sti', 'lahf', 'sahf',
-    'pushf', 'popf',
 
     // Interrupts and system
     'int', 'int3', 'into', 'iret', 'iretd', 'iretq',
@@ -188,10 +184,6 @@ export default function fasm(hljs) {
 
     // Port I/O
     'in', 'out',
-
-    // Bit manipulation
-    'shld', 'shrd', 'bt', 'bts', 'btr', 'btc',
-    'bsf', 'bsr', 'bswap',
 
     // x87
     'fld', 'fst', 'fstp', 'fild', 'fist', 'fistp',
@@ -227,7 +219,7 @@ export default function fasm(hljs) {
     'movhpd', 'movlpd',
     'movmskps', 'movmskpd',
     'comiss', 'comisd', 'ucomiss', 'ucomisd',
-    'cmpps', 'cmppd', 'cmpss', 'cmpsd',
+    'cmpps', 'cmppd', 'cmpss',
     'cvtss2si', 'cvtsd2si', 'cvtsi2ss', 'cvtsi2sd',
     'cvttps2dq', 'cvtps2dq', 'cvtdq2ps',
     'emms', 'sfence', 'lfence', 'mfence',
@@ -239,7 +231,7 @@ export default function fasm(hljs) {
     'verr', 'verw', 'smsw', 'lmsw',
     'sgdt', 'sidt', 'lgdt', 'lidt',
     'sldt', 'str', 'lldt', 'ltr',
-    'clts', 'invd', 'wbinvd',
+    'clts',
     'rsm', 'monitor', 'mwait',
     'xgetbv', 'xsetbv'
   ];
