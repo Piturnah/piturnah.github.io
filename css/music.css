@@ -11,13 +11,14 @@
 
 #sotw-header {
     margin-bottom: 1em;
-    height: var(--sotw-case-size);
+    min-height: var(--sotw-case-size);
 }
 
 #sotw-album {
     height: var(--sotw-case-size);
     width: var(--sotw-case-size);
     margin-right: 2rem;
+    flex-shrink: 0;
     position: relative;
 }
 
@@ -52,7 +53,7 @@
     width: var(--disc-size);
     height: var(--disc-size);
     border-radius: 50%;
-    border: 5px solid black;
+    border: calc(var(--sotw-case-size) / 40) solid black;
     top: 0;
     margin-top: auto;
     right: calc(var(--sotw-case-size) / -10);
@@ -79,7 +80,7 @@
 }
 
 #sotw-album:hover #sotw-disc {
-    transform: translate(60px, 0) rotate(120deg);
+    transform: translate(calc(var(--sotw-case-size) * 0.3), 0) rotate(120deg);
 }
 
 #sotw-album:hover #sotw-disc-shadow {
@@ -161,6 +162,15 @@
     text-shadow: 5px 5px 5px black;
 }
 
+@media screen and (max-width: 768px) {
+    #sotw { --sotw-case-size: 5.5rem; }
+    #sotw-album { margin-right: 1.25rem; }
+    #sotw-titles h1 { font-size: 1rem; }
+    #sotw-titles h2 { font-size: 1.1rem; }
+    #sotw-titles h2.sotw-date { font-size: 0.8rem; }
+    #sotw-titles h3 { font-size: 0.9rem; }
+}
+
 #footnotes {
     font-size: 0.8em;
 }
@@ -208,5 +218,10 @@
 }
 
 .playlist-item-text { margin-left: 1em; }
+
+.playlist-date {
+    margin-left: 1em;
+    white-space: nowrap;
+}
 
 .playlist-link { text-align: end; }

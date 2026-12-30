@@ -16,3 +16,9 @@
 .webgl-content .footer .webgl-logo {background-image: url('/assets/webgl/webgl-logo.png'); width: 204px; float: left;}
 .webgl-content .footer .title {margin-right: 10px; float: right;}
 .webgl-content .footer .fullscreen {background-image: url('/assets/webgl/fullscreen.png'); width: 38px; float: right;}
+
+/* The game, shrunk to fit small screens in either orientation. */
+.webgl-content .game {width: 960px; height: 540px;}
+@media screen and (max-width: 1024px) {
+  .webgl-content .game {width: min(960px, 100vw, (100svh - 120px) * 16 / 9); height: auto; aspect-ratio: 16 / 9;}
+}

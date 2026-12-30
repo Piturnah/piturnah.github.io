@@ -1,7 +1,7 @@
 /* The home page. */
 
 .container {
-    max-width: 52rem;
+    width: min(52rem, 100% - 1rem);
     margin: auto;
 }
 
@@ -38,6 +38,21 @@
 }
 
 .webring-caption { color: var(--grey); }
+
+@media screen and (max-width: 768px) {
+    .hero .logo { font-size: min(2em, 7vw); }
+    .hero .box > ul { font-size: 1rem; }
+
+    /* The caption goes on its own line below the links. */
+    .webring { flex-wrap: wrap; }
+    .webring-caption {
+        order: 1;
+        width: 100%;
+        margin-top: 0.5em;
+        text-align: center;
+        text-wrap: balance;
+    }
+}
 
 .music-link { white-space: nowrap; }
 
@@ -101,6 +116,14 @@
     width: var(--cd-hole-size);
     height: var(--cd-hole-size);
     background: var(--bg);
+}
+
+/* With no room beside the page, it goes in the corner of the box instead. */
+@media screen and (max-width: 1280px) {
+    #playing-cd {
+        z-index: 0;
+        inset: 0.5em 0.67em auto auto;
+    }
 }
 
 #playing-cd:hover {

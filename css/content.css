@@ -15,7 +15,7 @@ body {
 }
 
 .main-content {
-    width: 52.1875rem;
+    width: min(52.1875rem, 100% - 1rem);
     margin: auto;
     padding-bottom: 0.5rem;
 }
@@ -32,6 +32,12 @@ h1, h2, h3 {
 }
 
 p { line-height: 1.5; }
+
+/* Break long words and URLs, and scroll wide code and maths, to fit the page. */
+.main-content { overflow-wrap: break-word; }
+.main-content pre { overflow-x: auto; }
+mjx-container[display="true"] { overflow: auto hidden; }
+.main-content :is(.box, p) > img { max-width: 100%; }
 
 blockquote {
     margin-inline: 0;
@@ -66,7 +72,8 @@ li { color: var(--fg); }
 
 figure {
     display: block;
-    max-width: 60%;
+    /* Mostly 60% of the column, but the full width of a phone. */
+    max-width: min(100%, max(60%, 24rem));
     margin: auto;
     margin-top: 2em;
     margin-bottom: 2em;

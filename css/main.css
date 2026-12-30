@@ -84,14 +84,17 @@
 
 html {
     font-size: 22px;
+    /* Stop phones from enlarging text by themselves in landscape. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 @media screen and (max-width: 1024px) {
-    html { font-size: 12px; }
+    html { font-size: 18px; }
 }
 
 @media screen and (max-width: 768px) {
-    html { font-size: 8px; }
+    html { font-size: 16px; }
 }
 
 body {
