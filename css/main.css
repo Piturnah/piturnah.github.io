@@ -181,6 +181,27 @@ nav ul {
     flex-direction: column;
 }
 
+/*
+ * An item in a tree drawn with box characters, whose text starts with a 3
+ * character branch. Wrapped lines are indented past the branch, and a column of
+ * the same characters runs down beside them to join it to the next one.
+ */
+.branch {
+    position: relative;
+    padding-left: 3ch;
+    text-indent: -3ch;
+}
+
+.branch:not(:last-child)::before {
+    content: "\2502\a\2502\a\2502\a\2502\a\2502\a\2502\a\2502\a\2502" / "";
+    position: absolute;
+    /* Skip the first line, as drawing over its branch would thicken it. */
+    inset: 1lh auto 0 0;
+    overflow: hidden;
+    text-indent: 0;
+    white-space: pre;
+}
+
 /* Backdrop: the source of site.hs, inserted at build time. */
 
 .backdrop {
